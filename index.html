@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='26/11 13:21';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='26/11 13:24';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3644,7 +3644,7 @@ function fix2611c(){if(/amigoflorentino/.test(location.pathname||'')||today()!='
 try{if(fix2611c()){S.at=Date.now();save()}}catch(x){}
 cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{if(fix2611c()){S.at=Date.now();save();R()}}catch(x){}},10500);return r}})(cloud);
 // 26/11: alternativas coladas na mesma linha do enunciado ("... correta: A) ... B) ... C) ...") são separadas
-function pqSplitInline(l){var re=/(^|\s)([A-Ea-e])\s?[)\]]\s+/g,m,C=[],P=[];while((m=re.exec(l)))C.push({L:m[2].toUpperCase().charCodeAt(0)-65,p:m.index+m[1].length});
+function pqSplitInline(l){var re=/(^|[\s.;:!?…])([A-Ea-e])\s?[)\]]\s*/g,m,C=[],P=[];while((m=re.exec(l)))C.push({L:m[2].toUpperCase().charCodeAt(0)-65,p:m.index+m[1].length});
  C.forEach(function(c,i){if(c.L!=0)return;var R=[c.p],w=1;for(var k=i+1;k<C.length;k++)if(C[k].L==w){R.push(C[k].p);w++}if(R.length>P.length)P=R});
  if(P.length<2)return l;var o=[],last=0;P.forEach(function(p){o.push(l.slice(last,p).replace(/\s+$/,''));last=p});o.push(l.slice(last));return o.filter(function(x,i){return i>0||x.trim()}).join('\n')}
 pqNorm=(function(b){return function(s){return b(String(s||'').split('\n').map(pqSplitInline).join('\n').replace(/\s+(Gabarito\s*:)/gi,'\n$1'))}})(pqNorm);
@@ -3656,6 +3656,7 @@ pqCard=(function(b){return function(){var h=b();if(!PQ||!PQ.L)return h;var bad=P
  var x='<div class="pqrl">'+(bad?'<b>'+bad+(bad>1?' questões ficaram':' questão ficou')+' sem alternativas.</b> ':'')+'<button class="lk" onclick="pqReler()">✎ Voltar ao texto e ler de novo</button></div>';
  var i=h.indexOf('<h2>');i=i<0?-1:h.indexOf('</h2>',i);return i<0?x+h:h.slice(0,i+5)+x+h.slice(i+5)}})(pqCard);
 (function(){try{var c=document.createElement('style');c.textContent='.pqrl{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:var(--ac2);font-size:13px}.pqrl .lk{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer}';document.head.appendChild(c)}catch(x){}})();
+pqParse=(function(b){return function(s){var Q=b(s);try{Q.forEach(function(q){if(q.e)q.e=q.e.replace(/^\s*[—–\-•:]\s*/,'')})}catch(x){}return Q}})(pqParse);
 
 mig4();R();tmInit();cloud();
 </script>
