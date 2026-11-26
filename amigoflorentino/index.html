@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='20/11 14:57';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='26/11 09:15';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3591,6 +3591,17 @@ inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2011()}catch(
 var RVMIN=3;
 ladv=(function(b){return function(tid,stg){return Math.max(RVMIN,b(tid,stg))}})(ladv);
 trApply=(function(b){return function(tid,res){var r=b.apply(this,arguments);try{var o=S.tr[tid],m=addD(today(),RVMIN);if(o&&o.nx&&o.nx<m){o.nx=m;o.u=Date.now()}}catch(x){}return r}})(trApply);
+// 26/11: revisão sempre pede 5 questões (antes caía para o número de questões do banco do tema e concluía com 3)
+rvNeed=function(tid){return rvN(tid)};
+function trUndo(tid,due){var o=(S.tr||{})[tid];if(!o||o.last!=today())return;var H=(o.h||'').split(',').filter(Boolean),r=H.pop()||'';
+ if(r=='ok')o.s=Math.max(0,(o.s||0)-1);else if(r=='ch')o.s=(o.s||0)+1;else if(r=='er'){o.s=(o.s||0)+2;o.lp=Math.max(0,(o.lp||0)-1);o.cs=Math.max(0,(o.cs||0)-1)}
+ o.h=H.join(',');o.res=H.length?H[H.length-1]:'';o.n=Math.max(0,(o.n||0)-1);o.nx=due;o.u=Date.now()}
+function fix2611(){if(today()!='2026-11-26')return 0;var ch=0,t=today();Object.keys(S.rvc||{}).forEach(function(L){var c=S.rvc[L];if(!c||!c.ok||(c.ac+c.er)>=5||!c.due||c.due>t)return;var o=(S.tr||{})[L];if(!o||o.last!=t)return;
+  var M=(BLK[BLKOF[L]]||{}).t||[L];if(M.indexOf(L)<0)M=M.concat([L]);M.forEach(function(m){trUndo(m,c.due)});
+  S.tomb=S.tomb||[];S.rvd=(S.rvd||[]).filter(function(x){if(x.d==t&&M.indexOf(x.tid)>=0){if(S.tomb.indexOf(x.id)<0)S.tomb.push(x.id);return false}return true});
+  delete c.ok;c.q=0;c.need=5;c.u=Date.now();ch=1});return ch}
+try{if(fix2611()){S.at=Date.now();save()}}catch(x){}
+cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{if(fix2611()){S.at=Date.now();save();R()}}catch(x){}},10000);return r}})(cloud);
 
 // ===== versão do amigo: sem as personalizações do dono; plano pelas escolhas dele
 var AMIGO=1;RSET={};PL0='0000';MVX.d='0000';
