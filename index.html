@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='26/11 09:18';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='26/11 09:22';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3607,6 +3607,16 @@ function rvQPend(){var t=today(),o=[];revs().forEach(function(y){if(y.kind!='T'|
 function rvQTaskH(x){return '<li><span class="dck"></span><span class="dcl" style="background:#7048e8"></span><div class="dtx"><b>Revisão: '+e(x.ti.slice(0,90))+'</b><span>'+e(SN(x.s))+' · '+x.k+' de '+x.n+' questões'+(x.due<today()?' · de '+x.due.split('-').reverse().slice(0,2).join('/'):'')+(x.lt?' · leia a teoria antes (na aba Revisões)':'')+'</span></div><button class="dgo" onclick="qfOpen(\''+x.tid+'\',\'rev\')">Lançar</button></li>'}
 V.qst=(function(b){return function(){var h=b();try{h=h.replace('<span>Temas com 10 pendentes</span>','<span>Temas pendentes</span>').replace('<h2>10 questões dos temas estudados</h2>','<h2>Questões dos temas estudados</h2>').replace(/<b>10 questões: /g,'<b>Questões do tema: ');
  var R=rvQPend();if(!R.length)return h;var c='<div class="card"><h2>Questões das revisões de hoje</h2><ul class="dtl">'+R.map(rvQTaskH).join('')+'</ul></div>',i=h.indexOf('<div class="card qhd">');if(i<0)return c+h;var j=h.indexOf('</i></div></div>',i);return j<0?c+h:h.slice(0,j+16)+c+h.slice(j+16)}catch(x){return h}}})(V.qst);
+// 26/11 (2): reabre a revisão de 1.1 (1.1.3 Princípios constitucionais) concluída com 3 questões, mesmo que os dados cheguem pela nuvem
+function fix2611b(){if(/amigoflorentino/.test(location.pathname||'')||today()!='2026-11-26')return 0;var t=today(),M=(BLK[BLKOF['adm-3']]||{}).t||['adm-3'];
+ var done=M.filter(function(m){var o=(S.tr||{})[m];return o&&o.last==t&&o.nx>t});if(!done.length)return 0;
+ var a=0,er=0,dv=0,ch=0;S.logs.forEach(function(l){if(l.date==t&&M.indexOf(l.tid)>=0&&l.ts=='Questões'){a+=+l.ac||0;er+=+l.er||0;dv+=+l.dv||0;ch+=+l.ch||0}});if(a+er>=5)return 0;
+ var due=t;
+ M.forEach(function(m){var o=(S.tr||{})[m];if(o&&o.last==t&&o.nx>t)trUndo(m,due)});
+ S.tomb=S.tomb||[];S.rvd=(S.rvd||[]).filter(function(x){if(x.d==t&&M.indexOf(x.tid)>=0){if(S.tomb.indexOf(x.id)<0)S.tomb.push(x.id);return false}return true});
+ S.at=Date.now();var L=rvLead('adm-3')||'adm-3',rr=rvDueT(L);if(rr)due=rr.due;S.rvc=S.rvc||{};S.rvc[L]={due:due,e:1,rd:1,q:0,ac:a,er:er,dv:dv,ch:ch,need:5,u:Date.now()};return 1}
+try{if(fix2611b()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2611b()}catch(x){}finally{S=s0}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
