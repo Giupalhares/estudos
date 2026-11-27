@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 16:57';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 17:04';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3753,6 +3753,13 @@ function lopcStrip(p){if(AMG()||!p||!loPaused())return 0;var t=today(),f=functio
 pickPl=(function(b){return function(x,y){var r=b(x,y);try{lopcStrip(r)}catch(e){}return r}})(pickPl);
 ['painel','plano'].forEach(function(v){V[v]=(function(b){return function(){try{if(lopcStrip(S.pl)){PLC.k='';try{localStorage.setItem(K,JSON.stringify(slim()))}catch(x){}}}catch(x){}return b.apply(this,arguments)}})(V[v])});
 try{if(lopcStrip(S.pl)){S.at=Date.now();save()}}catch(x){}
+// 27/11 (8): atrasados da própria Lei Orgânica não seguram a pausa e saem das Pendências enquanto ela estiver pausada
+var LOPZ=0;
+atrPend=(function(b){return function(){var o=b.apply(this,arguments);if(AMG()||LOPZ)return o;try{if(loPaused()){var c={};Object.keys(o).forEach(function(k){if(!/^lopc-/.test(k))c[k]=o[k]});return c}}catch(x){}return o}})(atrPend);
+loPaused=(function(b){return function(){if(LOPZ)return true;LOPZ=1;try{var t=today();if(AMG()||t>='2027-02-01')return false;
+  try{if(revs().some(function(y){return y.kind=='T'&&y.due<t}))return true}catch(x){}
+  try{if(Object.keys(atrPend()).some(function(k){return !/^lopc-/.test(k)}))return true}catch(x){}
+  try{if(qtPend().some(function(y){return !y.done&&y.d&&y.d<t&&y.s.id!='lopc'}))return true}catch(x){}return false}finally{LOPZ=0}}})(loPaused);
 
 mig4();R();tmInit();cloud();
 </script>
