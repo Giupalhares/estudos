@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 13:52';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 16:26';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3690,17 +3690,23 @@ var GMXC={k:'',v:0};
 function gMaxInc(){var k=S.at+'|'+today();if(GMXC.k==k)return GMXC.v;var I=trailInfo(),m=0,lp=loPaused();
  S.subs.forEach(function(s){if(lp&&s.id=='lopc')return;s.tp.forEach(function(t,i){if(!leaf(s,i)||t.d||skpd(t.id)||(typeof radOn=='function'&&radOn(t.id)))return;var f=I[t.id];if(f&&f.inc>m)m=f.inc})});GMXC={k:k,v:m};return m}
 trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(/amigoflorentino/.test(location.pathname||''))return L;
- if(sid=='lopc'&&loPaused())return [];var I=trailInfo(),g=gMaxInc(),h=[],n=[];
- L.forEach(function(x){if(x.k=='novo'){var f=I[x.t.id]||{};if((f.inc||0)>=g)n.push(x)}else h.push(x)});
- n=n.map(function(x,i){return {x:x,i:i,c:(I[x.t.id]||{}).inc||0}}).sort(function(a,b){return b.c-a.c||a.i-b.i}).map(function(o){return o.x});
- return h.concat(n)}})(trailOf);
+ if(sid=='lopc'&&loPaused())return [];var I=trailInfo(),h=[],n=[];
+ if(sid=='leg'||sid=='lopc'){ // legislação: assunto novo só por ordem de incidência dentro da disciplina
+  var g=0;L.forEach(function(x){if(x.k=='novo'){var c=(I[x.t.id]||{}).inc||0;if(c>g)g=c}});
+  L.forEach(function(x){if(x.k=='novo'){if(((I[x.t.id]||{}).inc||0)>=g)n.push(x)}else h.push(x)});return h.concat(n)}
+ // demais: ordem combinada; base sem incidência só quando é fundamento (ponte) de assunto importante
+ return L.filter(function(x){if(x.k!='novo')return true;var f=I[x.t.id]||{};return (f.inc||0)>0||f.ponte})}})(trailOf);
 // plano de hoje: tira a Lei Orgânica e os assuntos novos fora da ordem de incidência (uma vez)
-function fixPl2711(){var p=S.pl,t=today();if(!p||p.ini!=t||p.f27)return 0;var I=trailInfo(),g=gMaxInc(),lp=loPaused();
- var bad=function(x){if(x.d!=t)return false;if(x.sid=='lopc'&&lp)return true;if(x.k=='novo'&&((I[x.tid]||{}).inc||0)<g&&!S.logs.some(function(l){return l.tid==x.tid&&l.date==t}))return true;return false};
+function fixPl2711(){var p=S.pl,t=today();if(!p||p.ini!=t||p.f27)return 0;var I=trailInfo(),lp=loPaused();
+ var bad=function(x){if(x.d!=t)return false;if(x.sid=='lopc'&&lp)return true;if(x.k=='novo'&&!((I[x.tid]||{}).inc||0)&&!(I[x.tid]||{}).ponte&&!S.logs.some(function(l){return l.tid==x.tid&&l.date==t}))return true;return false};
  var n0=(p.t0||[]).length+(p.it||[]).length;p.t0=(p.t0||[]).filter(function(x){return !bad(x)});p.it=(p.it||[]).filter(function(x){return !bad(x)});p.f27=1;
  if((p.t0||[]).length+(p.it||[]).length==n0)return 0;S.pl=null;var P=curPlan();if(S.pl){S.pl.f27=1}return 1}
 try{if(fixPl2711()){S.at=Date.now();save()}}catch(x){}
 cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{if(fixPl2711()){S.at=Date.now();save();R()}}catch(x){}},12000);return r}})(cloud);
+
+// 27/11 (2): refaz o plano a partir de hoje com a regra corrigida (incidência só na Legislação)
+function fixPl2711b(){var p=S.pl,t=today();if(!p||p.f27b||t!='2026-11-27')return 0;S.pl=null;PLC.k='';curPlan();if(S.pl){S.pl.f27=1;S.pl.f27b=1}return 1}
+try{if(fixPl2711b()){S.at=Date.now();save()}}catch(x){}
 
 // ===== versão do amigo: sem as personalizações do dono; plano pelas escolhas dele
 var AMIGO=1;RSET={};PL0='0000';MVX.d='0000';
