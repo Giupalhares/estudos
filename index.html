@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 16:52';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 16:53';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3745,6 +3745,9 @@ inflate=(function(b){return function(o){var n=b(o);try{civInc(n)}catch(x){}retur
 // plano de hoje refeito com a nova incidência de Civil (uma vez)
 function fixPl2711e(){var p=S.pl,t=today();if(AMG()||!p||p.f27e||t!='2026-11-27')return 0;S.pl=null;PLC.k='';curPlan();if(S.pl){S.pl.f27=S.pl.f27b=S.pl.f27c=S.pl.f27d=S.pl.f27e=1}return 1}
 try{if(fixPl2711e()){S.at=Date.now();save()}}catch(x){}
+// 27/11 (6): Lei Orgânica nunca aparece no plano enquanto estiver pausada (mesmo que outro aparelho com versão antiga mande o plano velho)
+curPlan=(function(b){return function(){var P=b();try{if(!AMG()&&P&&loPaused()){var t=today(),f=function(x){return !(x.sid=='lopc'&&x.d>=t)};if((P.t0||[]).some(function(x){return !f(x)})||(P.it||[]).some(function(x){return !f(x)})){P.t0=(P.t0||[]).filter(f);P.it=(P.it||[]).filter(f)}}}catch(x){}return P}})(curPlan);
+cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{PLC.k='';R()}catch(x){}},6000);return r}})(cloud);
 
 mig4();R();tmInit();cloud();
 </script>
