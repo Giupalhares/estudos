@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 16:33';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 16:44';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3708,6 +3708,34 @@ try{if(fixPl2711b()){S.at=Date.now();save()}}catch(x){}
 // 27/11 (3): volta o plano como era (só a Lei Orgânica fica de fora)
 function fixPl2711c(){var p=S.pl,t=today();if(!p||p.f27c||t!='2026-11-27')return 0;S.pl=null;PLC.k='';curPlan();if(S.pl){S.pl.f27=1;S.pl.f27b=1;S.pl.f27c=1}return 1}
 try{if(fixPl2711c()){S.at=Date.now();save()}}catch(x){}
+// 27/11 (4): ordem por incidência real (altíssima → alta → média → baixa; dentro do nível, o mais cobrado em provas primeiro).
+// Base sem incidência entra colada antes do assunto importante do mesmo item; base solta fica por último, com aviso.
+var AMG=function(){return /amigoflorentino/.test(location.pathname||'')};
+var LOREX=/Lei Complementar Estadual nº 129|5\.406|Regime disciplinar/i;
+function lawAnc(s,i){var lv=s.tp[i].lv;for(var j=i-1;j>=0;j--){var p=s.tp[j];if(p.lv<lv){if((p.inc||0)>0&&/(^|\s)(Lei|Decreto)\b/i.test(p.n))return p.inc;lv=p.lv;if(lv<=1)break}}return 0}
+function incE(s,i){var t=s.tp[i],v=t.inc||0;if(v)return v;
+ if(typeof DUPR!='undefined'&&DUPR[t.id]){var m=findT(DUPR[t.id]);if(m&&m.t.inc)return m.t.inc}
+ if(typeof LEGR!='undefined'&&LEGR[t.id]){var k=+LEGR[t.id].split('-')[1];if(LEGT[k]&&LEGT[k][1])return LEGT[k][1]}
+ if(s.id=='adm'&&LOREX.test(t.n))return 3;return lawAnc(s,i)}
+trailInfo=(function(b){return function(){var m=b();if(m.__e||AMG())return m;S.subs.forEach(function(s){s.tp.forEach(function(t,i){var f=m[t.id];if(!f)return;f.inc0=f.inc;f.inc=incE(s,i);f.pvn=(t.pv||[]).length;f.main=f.inc>=2||f.ponte})});m.__e=1;return m}})(trailInfo);
+var GMX2={k:'',v:0};
+function gMaxInc2(){var k=S.at+'|'+today();if(GMX2.k==k)return GMX2.v;var I=trailInfo(),m=0,lp=loPaused();
+ S.subs.forEach(function(s){if(lp&&s.id=='lopc')return;s.tp.forEach(function(t,i){if(!leaf(s,i)||t.d||skpd(t.id)||ppOf(t.id)||(typeof DUPR!='undefined'&&DUPR[t.id])||(typeof radOn=='function'&&radOn(t.id)))return;var f=I[t.id];if(f&&f.inc>m)m=f.inc})});GMX2={k:k,v:m};return m}
+trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L.length)return L;var I=trailInfo(),h=[],U=[],pend=[];
+ var pk=function(x){return tNum(x.t).split('.').slice(0,-1).join('.')};
+ L.forEach(function(x){if(x.k!='novo'&&x.k!='ponte'){h.push(x);return}var f=I[x.t.id]||{};if(!(f.inc>0)){pend.push(x);return}
+  var B=pend.filter(function(y){return pk(y)==pk(x)});pend=pend.filter(function(y){return pk(y)!=pk(x)});
+  U.push({a:B.map(function(y){y.k='ponte';return y}).concat([x]),c:f.inc,p:f.pvn||0,i:U.length})});
+ U.sort(function(a,b){return b.c-a.c||b.p-a.p||a.i-b.i});var g=gMaxInc2();U=U.filter(function(u){return u.c>=g});
+ var out=h;U.forEach(function(u){out=out.concat(u.a)});if(g==0)out=out.concat(pend.map(function(x){x.semInc=1;return x}));return out}})(trailOf);
+// aviso: assunto sem incidência no plano de hoje
+function semIncHoje(){if(AMG())return [];var t=today(),I=trailInfo(),p=S.pl;if(!p||p.ini!=t)return [];return (p.t0||[]).filter(function(x){var f=I[x.tid]||{};return x.k=='novo'&&!(f.inc>0)&&!skpd(x.tid)})}
+function semIncPular(tid){S.skp=S.skp||{};S.skp[tid]={x:1,u:Date.now()};S.pl=null;PLC.k='';save();R();toast('Assunto pulado. Dá para restaurar em Atrasados › Pulados.')}
+function semIncCard(){var L=semIncHoje();if(!L.length)return '';return '<div class="card" style="border-left:4px solid #e8a317"><h2>Vale a pena estudar?</h2>'+L.map(function(x){var r=findT(x.tid);return '<p><b>'+e(r.t.n)+'</b> ('+e(SN(r.s))+') não teve questões nas provas FGV analisadas. Todos os assuntos com incidência já foram vistos.</p><div class="row"><button class="btn" onclick="estudar(\''+r.s.id+'\',\''+x.tid+'\')">Estudar</button> <button class="btn sec" onclick="semIncPular(\''+x.tid+'\')">Pular</button></div>'}).join('')+'</div>'}
+V.painel=(function(b){return function(){var h=b();try{var c=semIncCard();if(c)h=c+h}catch(x){}return h}})(V.painel);
+// refaz o plano de hoje com a nova ordem (uma vez)
+function fixPl2711d(){var p=S.pl,t=today();if(AMG()||!p||p.f27d||t!='2026-11-27')return 0;S.pl=null;PLC.k='';curPlan();if(S.pl){S.pl.f27=1;S.pl.f27b=1;S.pl.f27c=1;S.pl.f27d=1}return 1}
+try{if(fixPl2711d()){S.at=Date.now();save()}}catch(x){}
 
 // ===== versão do amigo: sem as personalizações do dono; plano pelas escolhas dele
 var AMIGO=1;RSET={};PL0='0000';MVX.d='0000';
