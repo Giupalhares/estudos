@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 09:35';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 09:52';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3668,6 +3668,17 @@ inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2711()}catch(
 function rvFixAll(){var c=0;try{c|=fix2711()}catch(x){}try{c|=fix2611c()}catch(x){}try{c|=rvRecount()}catch(x){}return c}
 try{if(rvFixAll()){S.at=Date.now();save()}}catch(x){}
 cloud=(function(b){return function(){var r=b.apply(this,arguments);[4000,11000,20000].forEach(function(ms){setTimeout(function(){try{if(rvFixAll()){S.at=Date.now();save();R()}}catch(x){}},ms)});return r}})(cloud);
+// 27/11 (2): questão lançada "para Revisão" num assunto que é parte de um bloco (ex.: 3.2 dentro de 3.1–3.2) concluía o bloco inteiro com 1 questão
+trApply=(function(b){return function(tid){if(!RVOWN&&rvLead(tid))return 0;return b.apply(this,arguments)}})(trApply);
+rvFromQ=(function(b){return function(tid){if(rvLead(tid))return;return b.apply(this,arguments)}})(rvFromQ);
+function fix2711b(){if(/amigoflorentino/.test(location.pathname||'')||today()!='2026-11-27')return 0;var t=today(),M=(BLK[BLKOF['dcon-1']]||{}).t||['dcon-0','dcon-1'];
+ var done=M.filter(function(m){var o=(S.tr||{})[m];return o&&o.last==t&&o.nx>t&&!o.f27b});if(!done.length)return 0;
+ var q=0;S.logs.forEach(function(l){if(l.date==t&&M.indexOf(l.tid)>=0&&l.ts=='Questões')q+=(+l.ac||0)+(+l.er||0)});if(q>=5)return 0;
+ done.forEach(function(m){trUndo(m,t);S.tr[m].f27b=1});
+ S.tomb=S.tomb||[];S.rvd=(S.rvd||[]).filter(function(x){if(x.d==t&&M.indexOf(x.tid)>=0){if(S.tomb.indexOf(x.id)<0)S.tomb.push(x.id);return false}return true});
+ S.at=Date.now();try{rvRecount()}catch(x){}return 1}
+try{if(fix2711b()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2711b()}catch(x){}finally{S=s0}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
