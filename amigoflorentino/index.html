@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='26/11 13:24';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='27/11 09:31';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3590,7 +3590,7 @@ inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2011()}catch(
 // 20/11: intervalo mínimo de 3 dias entre revisões (inclusive depois de erro, dúvida ou chute, e a primeira depois do estudo)
 var RVMIN=3;
 ladv=(function(b){return function(tid,stg){return Math.max(RVMIN,b(tid,stg))}})(ladv);
-trApply=(function(b){return function(tid,res){var r=b.apply(this,arguments);try{var o=S.tr[tid],m=addD(today(),RVMIN);if(o&&o.nx&&o.nx<m){o.nx=m;o.u=Date.now()}}catch(x){}return r}})(trApply);
+trApply=(function(b){return function(tid,res){var o0=JSON.stringify((S.tr||{})[tid]||null),r=b.apply(this,arguments);try{var o=S.tr[tid],m=addD(today(),RVMIN);if(o&&JSON.stringify(o)!=o0&&o.last==today()&&o.nx&&o.nx<m){o.nx=m;o.u=Date.now()}}catch(x){}return r}})(trApply);
 // 26/11: revisão sempre pede 5 questões (antes caía para o número de questões do banco do tema e concluía com 3)
 rvNeed=function(tid){return rvN(tid)};
 function trUndo(tid,due){var o=(S.tr||{})[tid];if(!o||o.last!=today())return;var H=(o.h||'').split(',').filter(Boolean),r=H.pop()||'';
@@ -3658,6 +3658,12 @@ pqCard=(function(b){return function(){var h=b();if(!PQ||!PQ.L)return h;var bad=P
  var i=h.indexOf('<h2>');i=i<0?-1:h.indexOf('</h2>',i);return i<0?x+h:h.slice(0,i+5)+x+h.slice(i+5)}})(pqCard);
 (function(){try{var c=document.createElement('style');c.textContent='.pqrl{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:var(--ac2);font-size:13px}.pqrl .lk{background:none;border:0;padding:0;color:var(--ac);font:inherit;text-decoration:underline;cursor:pointer}';document.head.appendChild(c)}catch(x){}})();
 pqParse=(function(b){return function(s){var Q=b(s);try{Q.forEach(function(q){if(q.e)q.e=q.e.replace(/^\s*[—–\-•:]\s*/,'')})}catch(x){}return Q}})(pqParse);
+
+// 27/11: a regra dos 3 dias empurrava também revisões que NÃO foram concluídas (quando lançava questão de um tema em revisão) — elas voltam para a lista
+function fix2711(){var ch=0;Object.keys(S.tr||{}).forEach(function(k){var o=S.tr[k];if(!o||!o.nx||!o.u||o.f2711)return;var d=new Date(o.u),D=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+ if(D<'2026-11-20'||o.last==D||o.nx!=addD(D,3))return;o.nx=D;o.f2711=1;o.u=Date.now();ch=1});return ch}
+try{if(fix2711()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2711()}catch(x){}finally{S=s0}return n}})(inflate);
 
 // ===== versão do amigo: sem as personalizações do dono; plano pelas escolhas dele
 var AMIGO=1;RSET={};PL0='0000';MVX.d='0000';
