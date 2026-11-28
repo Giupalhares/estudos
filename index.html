@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='27/11 17:04';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='28/11 06:16';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3720,13 +3720,19 @@ trailInfo=(function(b){return function(){var m=b();if(m.__e||AMG())return m;S.su
 var GMX2={k:'',v:0};
 function gMaxInc2(){var k=S.at+'|'+today();if(GMX2.k==k)return GMX2.v;var I=trailInfo(),m=0,lp=loPaused();
  S.subs.forEach(function(s){if(lp&&s.id=='lopc')return;s.tp.forEach(function(t,i){if(!leaf(s,i)||t.d||skpd(t.id)||ppOf(t.id)||(typeof DUPR!='undefined'&&DUPR[t.id])||(typeof radOn=='function'&&radOn(t.id)))return;var f=I[t.id];if(f&&f.inc>m)m=f.inc})});GMX2={k:k,v:m};return m}
-trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L.length)return L;var I=trailInfo(),h=[],U=[],pend=[];
- var pk=function(x){return tNum(x.t).split('.').slice(0,-1).join('.')};
- L.forEach(function(x){if(x.k!='novo'&&x.k!='ponte'){h.push(x);return}var f=I[x.t.id]||{};if(!(f.inc>0)){pend.push(x);return}
-  var B=pend.filter(function(y){return pk(y)==pk(x)});pend=pend.filter(function(y){return pk(y)!=pk(x)});
-  U.push({a:B.map(function(y){y.k='ponte';return y}).concat([x]),c:f.inc,p:f.pvn||0,i:U.length})});
- U.sort(function(a,b){return b.c-a.c||b.p-a.p||a.i-b.i});var g=gMaxInc2();U=U.filter(function(u){return u.c>=g});
- var out=h;U.forEach(function(u){out=out.concat(u.a)});if(g==0)out=out.concat(pend.map(function(x){x.semInc=1;return x}));return out}})(trailOf);
+trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L.length)return L;var I=trailInfo(),h=[],G={},O=[];
+ // por TEMA: o tema inteiro (do primeiro subitem, na ordem do edital) entra pela maior incidência que tem; entre temas, o mais cobrado primeiro
+ L.forEach(function(x){if(x.k!='novo'&&x.k!='ponte'){h.push(x);return}var f=I[x.t.id]||{},k=tNum(x.t).split('.').filter(Boolean).slice(0,2).join('.')||('#'+x.t.id);
+  if(!G[k]){G[k]={a:[],c:0,p:0,i:O.length};O.push(k)}var g=G[k];g.a.push(x);if((f.inc||0)>g.c)g.c=f.inc||0;g.p+=f.pvn||0});
+ // tema já começado vem antes (termina o que começou)
+ var st=function(k){return sub(sid).tp.some(function(t){var f=I[t.id]||{};return (f.stn||'')==k&&t.d})};
+ var U=O.map(function(k){return G[k]});
+ U.forEach(function(u){u.a.sort(function(x,y){return (I[x.t.id]||{}).i-(I[y.t.id]||{}).i})});var thk=function(t){return tNum(t).split('.').filter(Boolean).slice(0,2).join('.')},cur='';
+ try{var p0=S.pl&&S.pl.ini==today()?(S.pl.t0||[]):[];p0.forEach(function(x){if(!cur&&x.sid==sid&&(x.k=='novo'||x.k=='ponte')){var r=findT(x.tid);if(r)cur=thk(r.t)}});
+  if(!cur){var lg=S.logs.filter(function(l){return l.sid==sid&&l.ts!='Questões'&&l.tid}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});for(var z=0;z<lg.length&&!cur;z++){var r2=findT(lg[z].tid);if(r2&&G[thk(r2.t)])cur=thk(r2.t)}}}catch(x){}
+ U.forEach(function(u){u.s=(O[u.i]==cur)?1:0});
+ U.sort(function(a,b){return b.s-a.s||b.c-a.c||b.p-a.p||a.i-b.i});var g=gMaxInc2();
+ var out=h;U.forEach(function(u){if(u.c>=g)out=out.concat(u.a);else if(g==0)out=out.concat(u.a.map(function(x){x.semInc=1;return x}))});return out}})(trailOf);
 // aviso: assunto sem incidência no plano de hoje
 function semIncHoje(){if(AMG())return [];var t=today(),I=trailInfo(),p=S.pl;if(!p||p.ini!=t)return [];return (p.t0||[]).filter(function(x){var f=I[x.tid]||{};return x.k=='novo'&&!(f.inc>0)&&!skpd(x.tid)})}
 function semIncPular(tid){S.skp=S.skp||{};S.skp[tid]={x:1,u:Date.now()};S.pl=null;PLC.k='';save();R();toast('Assunto pulado. Dá para restaurar em Atrasados › Pulados.')}
@@ -3760,6 +3766,13 @@ loPaused=(function(b){return function(){if(LOPZ)return true;LOPZ=1;try{var t=tod
   try{if(revs().some(function(y){return y.kind=='T'&&y.due<t}))return true}catch(x){}
   try{if(Object.keys(atrPend()).some(function(k){return !/^lopc-/.test(k)}))return true}catch(x){}
   try{if(qtPend().some(function(y){return !y.done&&y.d&&y.d<t&&y.s.id!='lopc'}))return true}catch(x){}return false}finally{LOPZ=0}}})(loPaused);
+
+// 28/11: plano de hoje — Administrativo começa o tema 1.5 Atos pelo começo (1.5.1), não pela 1.5.7
+function fixPl2811(){var p=S.pl,t=today();if(AMG()||!p||p.ini!=t||p.f28||t!='2026-11-28')return 0;var nx={t:findT('adm-32').t};
+ p.t0=(p.t0||[]).map(function(x){if(x.sid=='adm'&&x.k=='novo'&&nx&&x.tid!=nx.t.id&&!S.logs.some(function(l){return l.tid==x.tid&&l.date==t}))return {d:t,sid:'adm',tid:nx.t.id,k:'novo',w:''};return x});
+ p.f28=1;PLC.k='';return 1}
+function fixPl2811b(){var p=S.pl,t=today();if(AMG()||!p||p.ini!=t||p.f28b||t!='2026-11-28')return 0;p.f28=0;var r=fixPl2811();p.f28b=1;return r}
+try{if(fixPl2811b()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
