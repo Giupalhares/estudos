@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='28/11 13:50';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='30/11 09:46';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3801,6 +3801,14 @@ function amCard(){var h=hbOf();if(h&&!AMF)return '<div class="card"><p style="ma
 V.painel=(function(b){return function(){return amCard()+b()}})(V.painel);
 intelCard=(function(b){return function(){return b().replace(/<h4 style="margin:14px 0 6px">Reestudo<\/h4>[\s\S]*$/,'</div>').replace('Nunca fica abaixo de 4h.','Nunca fica abaixo das '+String(hbOf()||4).replace('.',',')+'h que você escolheu.')}})(intelCard);
 phases=(function(b){return function(){var L=b();L[0].n='Base';L[0].foco='Teoria de base primeiro em cada matéria, com a parte especial intercalada, na ordem da incidência do edital; um simulado por mês.';return L}})(phases);
+
+// ===== mod43 (30/11): colar várias questões de uma vez
+// 1) várias questões na mesma linha ("... E) cinco. 2. Sobre ..." ou "... Questão 2 ...") são separadas
+// 2) gabarito no fim do texto em lista ("Gabarito: 1-C 2-A", "1C 2A 3E", "1) C") é aplicado a cada questão
+function pqSplitQ(s){var n=1;return String(s||'').split('\n').map(function(l){
+ return l.replace(/([.;:!?)\]]\s+|\s{2,})((?:Quest[ãa]o\s*)?(\d{1,3})\s*[.)–—-]\s+)(?=\S)/gi,function(m,a,b,num){var k=+num;if(k>=2&&/[A-Ea-e]\)/.test(l))return a.replace(/\s+$/,'')+'\n\n'+b;return m})}).join('\n')}
+function pqGabList(s){var m=String(s||'').match(/\n\s*(gabarito|respostas?)\s*[:\-–]?\s*([\s\S]+)$/i);if(!m)return null;var t=m[2],o={},c=0,re=/(\d{1,3})\s*[).:\-–]?\s*([A-Ea-e]|certo|errado|C\b|E\b)(?![a-zà-ú])/gi,x;while((x=re.exec(t))){o[+x[1]]=x[2].toUpperCase().charAt(0)=='C'&&x[2].length>1?'C':x[2].toUpperCase().charAt(0);c++}return c>=2?{o:o,cut:m.index}:null}
+pqParse=(function(b){return function(s){var G=pqGabList(s),src=G?String(s).slice(0,G.cut):s;var Q=b(pqSplitQ(src));try{if(G)Q.forEach(function(q,i){var g=G.o[q.n]||G.o[i+1];if(g&&!q.g)q.g=g})}catch(x){}return Q}})(pqParse);
 
 mig4();R();tmInit();cloud();
 </script>
