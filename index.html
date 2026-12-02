@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='30/11 13:28';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='02/12 00:06';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3900,6 +3900,26 @@ var FRA=[
 // intercala: 2 bíblicas, 1 de autor/estudo
 FRASES=(function(){var o=[],i=0,j=0;while(i<FRB.length||j<FRA.length){if(i<FRB.length)o.push(FRB[i++]);if(i<FRB.length)o.push(FRB[i++]);if(j<FRA.length)o.push(FRA[j++])}return o})();
 frase=function(){var t=today().split('-'),d=Math.round((Date.UTC(+t[0],+t[1]-1,+t[2])-Date.UTC(2026,0,1))/864e5),f=FRASES[((d%FRASES.length)+FRASES.length)%FRASES.length];return '<p class="frase">“'+e(f[0])+'”'+(f[1]?' <span>— '+e(f[1])+'</span>':'')+'</p>'};
+
+// 02/12: Caderno de erros — filtro por disciplina (e por assunto); revisão liga cada erro ao caderno
+var erS='',erT='',erFoc='';
+function erGo(sid,tid,id){erS=sid||'';erT=tid||'';erFoc=id||'';try{erF='';erB=''}catch(x){}go('erros');setTimeout(erFocus,120)}
+function erFocus(){if(!erFoc)return;var b=document.querySelector('[onclick*="delErr(\''+erFoc+'\')"]'),r=b&&b.closest('.row');if(r){r.classList.add('erfoc');r.scrollIntoView({block:'center'})}erFoc=''}
+V.erros=(function(b){return function(){var all=S.er,h;if(erS||erT)S.er=all.filter(function(x){return (!erS||x.sid==erS)&&(!erT||x.tid==erT)});var n=S.er.length;try{h=b()}finally{S.er=all}
+ var cnt={};all.forEach(function(x){cnt[x.sid]=(cnt[x.sid]||0)+1});
+ var sel='<div class="erfil"><label>Disciplina</label><select onchange="erS=this.value;erT=\'\';R()"><option value="">Todas ('+all.length+')</option>'+S.subs.filter(function(s){return cnt[s.id]}).map(function(s){return '<option value="'+s.id+'"'+(s.id==erS?' selected':'')+'>'+e(s.name)+' ('+cnt[s.id]+')</option>'}).join('')+'</select>'+(erT&&findT(erT)?' <span class="chipx">Assunto: '+e(findT(erT).t.n.slice(0,60))+' <button onclick="erT=\'\';R()" title="Tirar o filtro de assunto">✕</button></span>':'')+'</div>';
+ var LK='<div class="card"><h2>Lista</h2>',i=h.indexOf(LK);if(i>=0)return h.slice(0,i+LK.length)+sel+h.slice(i+LK.length);
+ var j=h.indexOf('</div>',h.indexOf('Salvar erro'));j=h.indexOf('</div>',j+6);return h.slice(0,j+6)+'<div class="card"><h2>Lista</h2>'+sel+'<p class="mu">Nenhum erro '+(erS||erT?'neste filtro':'registrado')+'.</p></div>'+h.slice(j+6)}})(V.erros);
+var _goE=go;go=function(v){var r=_goE.apply(this,arguments);if(v=='erros'&&erFoc)setTimeout(erFocus,120);return r};
+rvErrBox=(function(b){return function(lead){var h=b(lead);try{var x=revs().filter(function(z){return z.tid==lead})[0],M=x&&x.bm&&x.bm.length?x.bm:[lead],tr=(S.tr||{})[lead]||{},since=tr.last||'0000',L=[];
+  (S.er||[]).forEach(function(z){if(M.indexOf(z.tid)>=0&&z.date>=since)L.push(z)});L=L.slice(0,6);
+  var P=h.split('<li><b>');for(var k=1;k<P.length&&k<=L.length;k++){var z=L[k-1];P[k]=P[k].replace('</li>',' <a href="#" class="erlk" onclick="erGo(\''+z.sid+'\',\''+z.tid+'\',\''+z.id+'\');return false">📕 ver no caderno</a></li>')}
+  h=P.join('<li><b>').replace('revisão anterior (0000)','revisão anterior');
+  // erros lançados só como número: link para os erros do assunto
+  h=h.replace(/(<li><b>[^<]*<\/b>: \d+ erros? lançados? só como número[^<]*)<\/li>/g,function(a,c){return c+'</li>'});
+  if(L.length||/só como número/.test(h)){var s0=(findT(lead)||{}).s;h+=s0?'<div style="font-size:12px;margin:0 0 6px"><a href="#" class="erlk" onclick="erGo(\''+s0.id+'\',\''+(M.length==1?lead:'')+'\',\'\');return false">📕 Abrir todos os erros '+(M.length==1?'deste assunto':'desta disciplina')+' no Caderno de erros</a></div>':''}
+ }catch(x){}return h}})(rvErrBox);
+(function(){try{var c=document.createElement('style');c.textContent='.erfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}.erfil label{font-size:13px;color:var(--mu,#666);margin:0}.erfil select{max-width:100%;width:auto}.chipx{font-size:12px;background:var(--ac2);color:var(--ac);border-radius:999px;padding:3px 4px 3px 10px}.chipx button{border:0;background:none;cursor:pointer;color:inherit}.erlk{color:var(--ac);font-size:12px;white-space:nowrap}.row.erfoc{outline:2px solid var(--ac);border-radius:8px;background:var(--ac2)}';document.head.appendChild(c)}catch(x){}})();
 
 mig4();R();tmInit();cloud();
 </script>
