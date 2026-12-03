@@ -1016,7 +1016,7 @@ function cardHours(){var P=curPlan(),a=P.ini,b=addD(P.ini,6),m=S.sess||90,pl={},
  return h+'</div>'}
 function covState(s,t,i,dm){var d=dm[t.id];if(d&&d.dom)return 4;if(d&&d.rev)return 3;if(t.d)return 2;if(d&&d.est)return 1;return 0}
 var COV=[['Não iniciado','#c9d1ce','#1b1b1b'],['Em andamento','#9cc8d4','#1b1b1b'],['Estudado','#3b8fa3','#fff'],['Revisado','#7b3fb3','#fff'],['Dominado','#2e9e5b','#fff']];
-function cardCov(){var dm=DOM(),tot=[0,0,0,0,0],rows=S.subs.map(function(s){var c=[0,0,0,0,0];s.tp.forEach(function(t,i){if(!leaf(s,i))return;var k=covState(s,t,i,dm);c[k]++;tot[k]++});return{s:s,c:c}});
+function cardCov(){var dm=DOM(),tot=[0,0,0,0,0],rows=S.subs.map(function(s){var c=[0,0,0,0,0];s.tp.forEach(function(t,i){if(!cntOK(s,i))return;var k=covState(s,t,i,dm);c[k]++;tot[k]++});return{s:s,c:c}});
  var bar=function(c){var n=c.reduce(function(a,b){return a+b},0)||1;return '<div class="cvb">'+c.map(function(v,k){return v?'<i style="width:'+(v/n*100)+'%;background:'+COV[k][1]+';color:'+COV[k][2]+'" title="'+COV[k][0]+': '+v+'">'+(v/n>=.08?Math.round(v/n*100)+'%':'')+'</i>':''}).join('')+'</div>'};
  var N=tot.reduce(function(a,b){return a+b},0);
  var h='<div class="card"><h2>Cobertura do edital</h2><p class="mu">Ler não é aprender. "Estudado" é o que você marcou como concluído; "Revisado" já passou por revisão ativa; "Dominado" exige questões suficientes, bom rendimento recente e revisões em dia.</p>'+
@@ -1697,12 +1697,12 @@ function cardCtl(){var t=today(),since=ctW=='all'?'0000':addD(t,-(+ctW-1)),meta=
  S.sim.forEach(function(m){if(m.date<since||m.date>t)return;m.rows.forEach(function(x){if(ctS&&x.sid!=ctS)return;var o=row(x.sid);o.a+=x.ac;o.r+=x.er+x.br})});
  var days={},md=0,mon=t.slice(0,7),mdays={};S.logs.forEach(function(l){days[l.date]=(days[l.date]||0)+l.min});Object.keys(days).forEach(function(d){if(d.slice(0,7)==mon&&days[d]>=meta)md++});
  var dim=+t.slice(8),rvA=rvAtr().length,atA=(S.atr||[]).filter(function(a){return a.st==''}).length;
- var main=cntTopics(ctS||null,2),since14=addD(t,-13),c14=0;S.subs.forEach(function(s){if(ctS&&s.id!=ctS)return;s.tp.forEach(function(x,i){if(leaf(s,i)&&x.d&&x.dt&&x.dt>=since14&&(x.inc||0)>=2)c14++})});
+ var main=cntTopics(ctS||null,2),since14=addD(t,-13),c14=0;S.subs.forEach(function(s){if(ctS&&s.id!=ctS)return;s.tp.forEach(function(x,i){if(cntOK(s,i)&&x.d&&x.dt&&x.dt>=since14&&(x.inc||0)>=2)c14++})});
  var pace=c14/14,left=main.n+main.p,fin=pace>0?addD(t,Math.ceil(left/pace)):null,P3=(phases().filter(function(p){return p.k==3})[0]||{}).ini||'2027-03-01';
  var h='<div class="card ctl"><h2>Controle geral</h2><div class="chips">'+[['7','7 dias'],['30','30 dias'],['all','Desde o início']].map(function(x){return '<button class="'+(ctW==x[0]?'on':'')+'" onclick="ctW=\''+x[0]+'\';R()">'+x[1]+'</button>'}).join('')+'<select onchange="ctS=this.value;R()" style="width:auto"><option value="">Todas as matérias</option>'+S.subs.map(function(s){return '<option value="'+s.id+'"'+(ctS==s.id?' selected':'')+'>'+e(SN(s))+'</option>'}).join('')+'</select></div>';
  var T={min:0,ses:0,lsm:0,a:0,r:0};Object.keys(R0).forEach(function(k){var o=R0[k];T.min+=o.min;T.ses+=o.ses;T.lsm+=o.lsm;T.a+=o.a;T.r+=o.r});var nd=ctW=='all'?Math.max(1,Object.keys(days).length):+ctW;
  h+='<div class="qk"><div><span>Horas no período</span><b>'+fm(T.min)+'</b></div><div><span>Média por dia</span><b>'+fm(Math.round(T.min/nd))+'</b></div><div><span>Dias seguidos</span><b>'+streak()+'</b></div><div><span>Meta batida no mês</span><b>'+md+' de '+dim+'</b></div><div><span>Questões</span><b>'+(T.a+T.r)+'</b></div><div class="'+(T.a+T.r&&T.a/(T.a+T.r)>=.7?'qa':'qe')+'"><span>Acerto</span><b>'+(T.a+T.r?Math.round(T.a/(T.a+T.r)*100)+'%':'–')+'</b></div><div><span>Lei seca</span><b>'+fm(T.lsm)+'</b></div><div class="'+(rvA?'qe':'')+'"><span>Revisões atrasadas</span><b>'+rvA+'</b></div><div class="'+(atA?'qe':'')+'"><span>Itens em atraso</span><b>'+atA+'</b></div></div>';
- h+='<p class="ctp">'+(fin?'No ritmo dos últimos 14 dias ('+(Math.round(pace*70)/10).toString().replace('.',',')+' assuntos por semana), você termina os '+left+' assuntos de média a altíssima incidência'+(ctS?' desta matéria':'')+' em <b>'+fin.split('-').reverse().join('/')+'</b> — '+(fin<=P3?'<span class="ok">antes</span>':'<span class="late">depois</span>')+' da reta final ('+P3.split('-').reverse().join('/')+').':'Ainda sem ritmo medido: conclua assuntos para ver a previsão de término.')+'</p>';
+ h+='<p class="ctp">'+(fin?'No ritmo dos últimos 14 dias ('+(Math.round(pace*70)/10).toString().replace('.',',')+' assuntos por semana), você termina os '+left+' assuntos de média a altíssima incidência'+(ctS?' desta matéria':'')+' em <b>'+fin.split('-').reverse().join('/')+'</b> — '+(fin<=(ex().d||P3)?'<span class="ok">antes</span>':'<span class="late">depois</span>')+' da prova prevista ('+(ex().d||P3).split('-').reverse().join('/')+'). Para terminar até lá: <b>'+(Math.ceil(left/Math.max(1,dd(ex().d||P3))*70)/10).toString().replace('.',',')+' assuntos por semana</b>.':'Ainda sem ritmo medido: conclua assuntos para ver a previsão de término.')+'</p>';
  var inc=function(sid,k){var o={c:0,t:0};S.subs.forEach(function(s){if(sid&&s.id!=sid)return;s.tp.forEach(function(x,i){if(leaf(s,i)&&(x.inc||0)==k&&!skpd(x.id)){o.t++;if(x.d)o.c++}})});return o.t?o.c+'/'+o.t:'–'};
  var lsC=function(sid){var o={l:0,t:0,p:0};LS.forEach(function(x,i){if(sid&&x[0]!=sid)return;o.t++;if(S.ls[i])o.l++;else if((S.lpp||{})[i]&&!S.lpp[i].ok)o.p++});return o.l+'/'+o.t+(o.p?' ('+o.p+'p)':'')};
  var rvS=function(sid){var nm=(sub(sid)||{}).name;return rvAtr().filter(function(r){return r.s==nm}).length};
@@ -1771,7 +1771,7 @@ function kpisNew(){var t=today(),dpw=S.dpw==7?7:6,meta=(S.goal||40)*60/dpw,dow=(
  var P=curPlan(),L=P.it.filter(function(x){return x.d==t}),nd=L.filter(sesDone).length,ls=plLs(P,t),lsd=ls.filter(function(i){return S.ls[i]}).length,tt=L.length+ls.length,td=nd+lsd;
  var M=cntTopics(null,2),A=cntTopics(null),pM=M.t?M.c/M.t:0,pA=A.t?A.c/A.t:0;
  var mon=t.slice(0,7),days={},md=0;S.logs.forEach(function(l){days[l.date]=(days[l.date]||0)+l.min});Object.keys(days).forEach(function(d){if(d.slice(0,7)==mon&&days[d]>=meta)md++});
- var ed=S.edit||'2027-03-31',EX=ex(),dE=dd(ed),dP=EX.d?dd(EX.d):null,since14=addD(t,-13),c14=0;S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(leaf(s,i)&&x.d&&x.dt&&x.dt>=since14&&(x.inc||0)>=2)c14++})});var left=M.n+M.p,fin=c14?addD(t,Math.ceil(left/(c14/14))):null;
+ var ed=S.edit||'2027-03-31',EX=ex(),dE=dd(ed),dP=EX.d?dd(EX.d):null,since14=addD(t,-13),c14=0;S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(cntOK(s,i)&&x.d&&x.dt&&x.dt>=since14&&(x.inc||0)>=2)c14++})});var left=M.n+M.p,fin=c14?addD(t,Math.ceil(left/(c14/14))):null;
  var na=(S.atr||[]).filter(function(a){return a.st==''}).length,rv=revs().filter(function(r){return r.due<=t}).length;
  var f1=function(m){return fm(Math.round(m))},qp=function(a,r){return a+r?Math.round(a/(a+r)*100)+'%':'–'};
  return '<div class="kpis kp8">'+
@@ -1890,7 +1890,7 @@ V.erros=(function(b){return function(){var all=S.er,h;if(erB){S.er=all.filter(fu
 addErr=(function(b){return function(){var bc=(document.getElementById('eb')||{}).value||'FGV',n=S.er.length;b();if(S.er.length>n){S.er[S.er.length-1].bc=bc;save()}}})(addErr);
 // ---- Controle: acerto por banca e tipo de estudo
 cardCtl=(function(b){return function(){var h=b(),t=today(),since=ctW=='all'?'0000':addD(t,-(+ctW-1)),B={},TS={};
- S.logs.forEach(function(l){if(l.date<since||l.date>t||(ctS&&l.sid!=ctS))return;var k=l.bc||'FGV';if((l.ac||0)+(l.er||0)+(l.br||0)){var o=B[k]=B[k]||{a:0,r:0};o.a+=l.ac||0;o.r+=(l.er||0)+(l.br||0)}var tp=l.ts||(l.lsi!=null?'Lei seca':'Não informado');TS[tp]=(TS[tp]||0)+l.min});
+ S.logs.forEach(function(l){if(l.date<since||l.date>t||(ctS&&l.sid!=ctS))return;var k=l.bc||'Sem banca';if((l.ac||0)+(l.er||0)+(l.br||0)){var o=B[k]=B[k]||{a:0,r:0};o.a+=l.ac||0;o.r+=(l.er||0)+(l.br||0)}var tp=l.ts||(l.lsi!=null?'Lei seca':'Não informado');TS[tp]=(TS[tp]||0)+l.min});
  S.sim.forEach(function(m){if(m.date<since)return;m.rows.forEach(function(x){if(ctS&&x.sid!=ctS)return;var o=B.FGV=B.FGV||{a:0,r:0};o.a+=x.ac;o.r+=x.er+x.br})});
  var G=Object.keys(B).map(function(k){var o=B[k],n=o.a+o.r,p=n?o.a/n:null;return{l:k,v:p,c:colMeta(p),top:p==null?'':Math.round(p*100)+'%',tc:colMeta(p),sub:n+' q'}});
  var TC={'Teoria':'#1c7ed6','Videoaula':'#4263eb','PDF/livro':'#20b486','Lei seca':'#546e7a','Questões':'#e8a317','Revisão':'#7b3fb3','Resumo/mapa':'#d6336c','Não informado':'#ced4da'},parts=Object.keys(TS).map(function(k){return{v:TS[k],c:TC[k]||'#adb5bd',l:k}}),tm=0;parts.forEach(function(p){tm+=p.v});
@@ -2084,7 +2084,7 @@ rodWeights=function(ph){var w={},f=ph.k==1?.8:ph.k==2?1.3:1;S.subs.forEach(funct
 trailCard=(function(b){return function(){var h=b(),A=adjInfo(),tot=0;Object.keys(QW8).forEach(function(k){tot+=QW8[k]});
  return h.replace(/(<summary><b>([^<]+)<\/b> <span class="mu">· )/g,function(all,pre,name){var s=S.subs.filter(function(x){return SN(x)==name})[0];if(!s)return all;var a=A[s.id],pc=Math.round((a.adj-1)*100);return pre+'peso '+(QW8[s.id]||5)+' na prova'+(pc?' · ajuste '+(pc>0?'+':'')+pc+'%':'')+(a.why?' ('+e(a.why)+')':'')+' · '})}})(trailCard);
 // ---- plano pelo ritmo real (com modo manual)
-function ritmo(){var t=today(),since=addD(t,-13),n=0,first=t;S.logs.forEach(function(l){if(l.date<first)first=l.date});S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(leaf(s,i)&&x.d&&x.dt&&x.dt>=since)n++})});var days=Math.min(14,Math.max(1,-dd(first)+1));return{n:n,days:days,perDay:n/days}}
+function ritmo(){var t=today(),since=addD(t,-13),n=0,first=t;S.logs.forEach(function(l){if(l.date<first)first=l.date});S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(cntOK(s,i)&&x.d&&x.dt&&x.dt>=since)n++})});var days=Math.min(14,Math.max(1,-dd(first)+1));return{n:n,days:days,perDay:n/days}}
 var sesGoal=sesPerDay;sesPerDay=function(){if(S.tpd)return S.tpd;var r=ritmo(),dpw=S.dpw==7?7:6;if(r.days<7)return sesGoal();var v=Math.round(r.perDay*7/dpw*1.15);return Math.max(1,Math.min(sesGoal(),v||1))};
 function tpdSet(v){v=parseInt(v);S.tpd=v>0?Math.min(8,v):0;S.pl=null;PLC.k='';save();R();toast(S.tpd?'Plano com '+S.tpd+' temas por dia.':'Plano automático pelo seu ritmo.')}
 function pullNext(){var t=today(),p=S.pl;if(!p||p.ini!=t)curPlan();p=S.pl;var ex={};(p.t0||[]).forEach(function(x){ex[x.tid]=1});var L=buildDays(t,1,ex,1);if(!L.length){toast('A fila está vazia.');return}p.t0=(p.t0||[]).concat(L);p.c=Date.now();PLC.k='';save();R();var r=findT(L[0].tid);toast('Entrou no plano: '+(r?r.t.n:''))}
@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='03/12 03:42';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='03/12 10:50';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4104,6 +4104,18 @@ try{var _c=fix0312a()|fix0312b();if(_c){S.at=Date.now();save()}}catch(x){}
 function fix0312c(){if(!MAIN)return 0;var M=['adm-32','dciv-1'],t=today(),ids=[];M.forEach(function(id){var r=findT(id);if(r&&!r.t.d){setDone(id,true,t);ids.push(id)}});if(!ids.length)return 0;
  var old=S.pl&&S.pl.ini==t?(S.pl.xr||{}):(XR0&&XR0.d==t?XR0.v:{});if(!S.pl&&!XR0&&S.f0212d&&S.f0212d.forEach)S.f0212d.forEach(function(id){old[id]=1});old['leg-0']=1;ids.forEach(function(id){old[id]=1});XR0={d:t,v:old};S.pl=null;try{PLC.k=''}catch(x){}return 1}
 try{if(fix0312c()){S.at=Date.now();save()}}catch(x){}
+
+
+// ===== mod45 (03/12/2026): números do painel sem duplicidade
+// 1 assunto conta uma vez: sem as cópias de Penal (DUPR), sem os itens de Proc. Penal que são leis da Legislação (LEGR) e sem os pulados
+function cntOK(s,i){var t=s.tp[i];return leaf(s,i)&&!skpd(t.id)&&!(typeof DUPR!='undefined'&&DUPR[t.id])&&!(typeof LEGR!='undefined'&&LEGR[t.id])}
+cntTopics=function(sid,minInc){var o={c:0,p:0,n:0};S.subs.forEach(function(s){if(sid&&s.id!=sid)return;s.tp.forEach(function(t,i){if(!cntOK(s,i))return;if(minInc!=null&&(t.inc||0)<minInc)return;if(t.d)o.c++;else if(ppOf(t.id))o.p++;else o.n++})});o.t=o.c+o.p+o.n;return o};
+incCnt=function(subs){var c=[0,1,2,3,4].map(function(){return{t:0,d:0}});subs.forEach(function(s){s.tp.forEach(function(t,i){if(!cntOK(s,i))return;var o=c[t.inc||0];o.t++;if(t.d)o.d++})});return c};
+// registros duplicados pela sincronização (marca _mg, mesmo dia, assunto, minutos e placar): fica 1, os outros vão para a lixeira da nuvem
+function fixDup0312(){var g={},del=[];(S.logs||[]).forEach(function(l){if(!l._mg)return;var k=[l.date,l.sid,l.tid,l.min,l.ac,l.er,l.br,l.ts,l.bc,l.org,l.pr,l.qk,l.dv,l.ch].join('|');if(g[k])del.push(l.id);else g[k]=1});
+ if(!del.length)return 0;var D={};del.forEach(function(id){D[id]=1});S.logs=S.logs.filter(function(l){return !D[l.id]});S.tomb=(S.tomb||[]).concat(del);return 1}
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fixDup0312();S=s0}catch(x){}return n}})(inflate);
+try{if(fixDup0312()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
