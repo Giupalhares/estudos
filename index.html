@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='02/12 21:49';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='02/12 21:51';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3950,6 +3950,16 @@ qtAdd=(function(b){return function(tid,d){return b(tid,addD(today(),1))}})(qtAdd
 function fix0212b(){if(/amigoflorentino/.test(location.pathname||'')||today()!='2026-12-02')return 0;var t=today(),ch=0;Object.keys(S.qt||{}).forEach(function(k){var q=S.qt[k];if(!q||q.x||q.d!=t||q.f0212)return;if(qtProg(k,q.d)>0)return;q.d=addD(t,1);q.f0212=1;q.u=Date.now();ch=1});return ch}
 try{if(fix0212b()){S.at=Date.now();save()}}catch(x){}
 inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix0212b()}catch(x){}finally{S=s0}return n}})(inflate);
+
+// 02/12: Lei de Drogas (leg-0 e itens ligados em Processo Penal) vai para 23/12: revisão, questões do tema e atrasados
+function fix0212c(){if(/amigoflorentino/.test(location.pathname||''))return 0;var t=today();if(t>'2026-12-04')return 0;var ch=0,N='2026-12-23',now=Date.now(),M=['leg-0','pple-94','pple-122','pple-140'];
+ M.forEach(function(m){var o=(S.tr||{})[m];if(o&&!o.fdr&&(o.nx||findT(m)&&findT(m).t.d)){o.nx=N;o.fdr=1;o.u=now;ch=1}});
+ M.forEach(function(m){var q=(S.qt||{})[m];if(q&&!q.x&&q.d<N&&!q.fdr){q.d=N;q.fdr=1;q.u=now;ch=1}});
+ (S.atr||[]).forEach(function(a){if(M.indexOf(a.tid)>=0&&!a.st){a.st='h';a.hd=N;a.u=now;ch=1}});
+ var p=S.pl;if(p&&p.ini==t&&!p.fdr){var n=(p.t0||[]).length;p.t0=(p.t0||[]).filter(function(x){return M.indexOf(x.tid)<0});if(p.t0.length!=n)p.c=now;p.fdr=1;ch=1;try{PLC.k=''}catch(x){}}
+ return ch}
+try{if(fix0212c()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix0212c()}catch(x){}finally{S=s0}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
