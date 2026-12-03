@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='03/12 10:54';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='03/12 11:03';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4107,6 +4107,15 @@ isIA=(function(b){return function(l){if(l&&l.fr&&l.bc=='FGV')return false;return
 function fixIA0312(){var ch=0;(S.logs||[]).forEach(function(l){if(l.bc!='FGV'||l.fr||l.iaFix)return;if(!/ChatGPT|Claude|Gemini|\bIA\b/i.test(l.org||''))return;if(fgvReal(l))l.fr=1;else l.bc='IA';l.iaFix=1;ch=1});return ch}
 inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fixIA0312();S=s0}catch(x){}return n}})(inflate);
 try{if(fixIA0312()){S.at=Date.now();save()}}catch(x){}
+
+
+// ===== mod47 (03/12/2026): banco de questões com a mesma regra (FGV real x criada pela IA) e lançamentos novos já classificados
+function qbReal(q){var s=String(q.src||''),e=String(q.e||'');if(/Estilo FGV|Padr[ãa]o FGV|\(Carreira:/i.test(e))return false;if(/Alberto foi flagrado com 13 sementes|Uma mulher transg[êe]nero foi admitida, em 2024/.test(e))return true;return /FGV real/i.test(s+e)||(/FGV · (19|20)\d\d/.test(s)&&!/FGV · 2026/.test(s))||/^\W*FGV · (19|20)\d\d/.test(e)}
+function fixQB0312(){var ch=0;(S.qb||[]).forEach(function(q){if(q.bc!='FGV'||q.iaFix)return;if(!/Claude|Gemini|ChatGPT/i.test(q.src||''))return;if(!qbReal(q))q.bc='IA';q.iaFix=1;ch=1});return ch}
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fixQB0312();S=s0}catch(x){}return n}})(inflate);
+try{if(fixQB0312()){S.at=Date.now();save()}}catch(x){}
+// cada lançamento novo passa pela mesma regra assim que é salvo
+save=(function(b){return function(){try{fixIA0312();fixQB0312()}catch(x){}return b.apply(this,arguments)}})(save);
 
 mig4();R();tmInit();cloud();
 </script>
