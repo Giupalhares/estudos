@@ -1950,7 +1950,7 @@ curPlan=(function(b){return function(){var t=today(),p0=S.pl,fresh=!p0||p0.v!=4|
  if(fresh&&p&&p.ini==t&&!p.lsT){var n=(PH(t).ls||2),lk=lsForDay(p.t0||[],{},n);if(lk.length){var rest=(p.ls0||[]).filter(function(i){return lk.indexOf(i)<0});p.ls0=lk.concat(rest).slice(0,Math.max(n,lk.length));}p.lsT=1;PLC.k='';MEM=S;try{localStorage.setItem(K,JSON.stringify(slim()))}catch(x){}P=b()}
  // tema extra concluído hoje substitui a tarefa pendente da mesma matéria
  if(p&&p.ini==t&&p.t0){var inT={};p.t0.forEach(function(x){inT[x.tid]=1});var ex=[];S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(leaf(s,i)&&x.d&&x.dt==t&&!inT[x.id])ex.push({sid:s.id,tid:x.id})})});var used=p.xr||{},ch=0;
-  ex.forEach(function(e2){if(used[e2.tid])return;var k=-1;p.t0.forEach(function(y,j){if(k<0&&y.sid==e2.sid&&(y.k=='novo'||y.k=='ponte')&&!sesDone(y))k=j});if(k>=0){p.t0.splice(k,1);used[e2.tid]=1;ch=1}});
+  ex.forEach(function(e2){if(used[e2.tid])return;var k=-1;p.t0.forEach(function(y,j){if(k<0&&y.sid==e2.sid&&(y.k=='novo'||y.k=='ponte')&&!y.pu&&!sesDone(y))k=j});if(k>=0){p.t0.splice(k,1);used[e2.tid]=1;ch=1}});
   if(ch){p.xr=used;PLC.k='';MEM=S;try{localStorage.setItem(K,JSON.stringify(slim()))}catch(x){}P=b()}}
  // futuro: lei seca ligada aos temas de cada dia
  if(P&&P.lsd){var n2=PH(t).ls||2,usedL={};(P.lsd[0]||[]).forEach(function(i){usedL[i]=1});for(var d=1;d<P.lsd.length;d++){var day=addD(t,d),its=P.it.filter(function(x){return x.d==day}),lk=lsForDay(its,usedL,n2);if(lk.length){var rest=(P.lsd[d]||[]).filter(function(i){return lk.indexOf(i)<0&&!usedL[i]});P.lsd[d]=lk.concat(rest).slice(0,n2)}(P.lsd[d]||[]).forEach(function(i){usedL[i]=1})}P.ls=P.lsd.map(function(a){return a[0]})}
@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='02/12 23:03';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='02/12 23:04';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3973,7 +3973,8 @@ revs=(function(b){return function(){var L0=S.logs,T0=S.tr,st=function(id){var r=
  try{var T={};Object.keys(T0||{}).forEach(function(k){if(st(k))T[k]=T0[k]});S.tr=T;S.logs=L0.filter(function(l){return !l.tid||st(l.tid)});return b.apply(this,arguments)}finally{S.logs=L0;S.tr=T0}}})(revs);
 // Lei de Drogas: você já estudou — fica marcada como estudada, revisão em 23/12 e fora do plano de hoje
 function fix0212d(){if(/amigoflorentino/.test(location.pathname||''))return 0;var t=today();if(t>'2026-12-04')return 0;var ch=0,r=findT('leg-0');if(!r)return 0;
- if(!r.t.d&&!S.f0212d){try{setDone('leg-0',true)}catch(x){r.t.d=1;r.t.dt=t}S.f0212d=1;ch=1}
+ if(!r.t.d&&!S.f0212d){var b0={};S.subs.forEach(function(s){s.tp.forEach(function(x){b0[x.id]=!!x.d})});try{setDone('leg-0',true)}catch(x){r.t.d=1;r.t.dt=t}var ids=[];S.subs.forEach(function(s){s.tp.forEach(function(x){if(x.d&&!b0[x.id])ids.push(x.id)})});S.f0212d=ids.length?ids:['leg-0'];ch=1}
+ if(S.pl&&S.pl.ini==t&&S.f0212d&&S.f0212d.forEach){S.pl.xr=S.pl.xr||{};S.f0212d.forEach(function(id){if(!S.pl.xr[id]){S.pl.xr[id]=1;ch=1}})}
  var o=S.tr['leg-0']=S.tr['leg-0']||{s:1,n:1,lp:0,cs:0,h:'ok'};if(o.nx!='2026-12-23'){o.nx='2026-12-23';o.u=Date.now();ch=1}
  var q=(S.qt||{})['leg-0'];if(q&&q.d!='2026-12-23'&&!q.x){q.d='2026-12-23';q.u=Date.now();ch=1}
  var p=S.pl;if(p&&p.ini==t){var n=(p.t0||[]).length;p.t0=(p.t0||[]).filter(function(x){return x.tid!='leg-0'});if(p.t0.length!=n){p.c=Date.now();ch=1;try{PLC.k=''}catch(x){}}}
