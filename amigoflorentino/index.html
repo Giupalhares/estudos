@@ -2008,8 +2008,8 @@ function fwCard(){var a=addD(wkStart(),-7),key=a;if(S.fw&&S.fw[key]&&S.fw[key].x
  var worst=null,wd=0,best=null,bd=0;Object.keys(o.bq).forEach(function(sid){var q=o.bq[sid],n=q.a+q.r;if(n<5)return;var pr=0,pn=0;for(var k=1;k<=4;k++){var s2=wkSum(addD(a,-7*k)).bq[sid];if(s2){pr+=s2.a;pn+=s2.a+s2.r}}if(pn<5)return;var d=q.a/n-pr/pn;if(d<wd){wd=d;worst=sid}if(d>bd){bd=d;best=sid}});
  var A=[],rvA=rvAtr().length;if(rvA>5)A.push(rvA+' revisões atrasadas: use “Espalhar nos próximos 7 dias” na aba Atraso.');
  if(o.min<o.meta*.8)A.push('Horas abaixo da meta ('+fm(o.min)+' de '+fm(o.meta)+'): faltaram '+fm(Math.round((o.meta-o.min)/7))+' por dia.');
- var tot=0;Object.keys(QW8).forEach(function(k){tot+=QW8[k]});var tm=o.min||1,gap=null,gv=0;Object.keys(QW8).forEach(function(sid){if(!mwOf(sid))return;var sh=(o.by[sid]||0)/tm,w=QW8[sid]/tot;if(w-sh>gv&&sh<w/2){gv=w-sh;gap=sid}});
- if(gap&&o.min>=120){var s=sub(gap);A.push(SN(s)+' recebeu '+Math.round((o.by[gap]||0)/tm*100)+'% do seu tempo, mas vale '+Math.round(QW8[gap]/tot*100)+'% da prova: 2 sessões a mais nesta semana.')}
+ var tm=o.min||1,gap=fwGap(o.by,tm);
+ if(gap&&o.min>=120){A.push(fwGapTxt(gap,o.by,tm))}
  if(worst){A.push(SN(sub(worst))+': o acerto caiu '+Math.round(-wd*100)+' pontos. Refaça os erros dela no caderno e 10 questões dos temas com mais erros.')}
  var qd=(o.qa+o.qr)/7;if(qd<qMeta()*.7)A.push('Média de '+Math.round(qd)+' questões por dia, abaixo da meta de '+qMeta()+': faça as 10 questões de cada tema logo depois da teoria.');
  if(!A.length)A.push('Semana equilibrada. Mantenha o ritmo e faça as revisões no dia.');
@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='03/12 11:09';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='03/12 11:17';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4140,6 +4140,26 @@ save=(function(b){return function(){try{fixIA0312();fixQB0312()}catch(x){}return
 fixIA0312=function(){var ch=0;(S.logs||[]).forEach(function(l){if(l.iaAll)return;if(!/ChatGPT|Claude|Gemini|\bIA\b/i.test(l.org||''))return;if(l.bc=='FGV'||l.fr){l.bc='IA';delete l.fr;ch=1}l.iaAll=1;l.iaFix=1});return ch};
 fixQB0312=function(){var ch=0;(S.qb||[]).forEach(function(q){if(q.iaAll)return;if(!/Claude|Gemini|ChatGPT/i.test(q.src||''))return;if(q.bc=='FGV'){q.bc='IA';ch=1}q.iaAll=1;q.iaFix=1});return ch};
 try{if(fixIA0312()|fixQB0312()){S.at=Date.now();save()}}catch(x){}
+
+
+// ===== mod48 (03/12/2026): sessão de referência de 1h20 (80 min) por disciplina, como combinado — não trava: terminou antes, puxe o próximo
+ritmoApply=function(){var H=ritmoH(),g=Math.round(H*(S.dpw==7?7:6)),ch=0,sm=MAIN?80:50;if(S.goal!=g){S.goal=g;ch=1;PLC.k='';if(S.pl&&S.pl.v==4&&S.pl.ini==today()&&!(S.pl.rt==g)){S.pl.v=0}}if(S.sess!=sm){S.sess=sm;ch=1;PLC.k=''}return ch};
+try{if(ritmoApply()){S.at=Date.now();save()}}catch(x){}
+
+// ===== mod50 (03/12/2026): peso do edital (tempo) + incidência (risco)
+// peso = questões de cada disciplina na prova objetiva (80 questões); Lei Orgânica sem cobrança enquanto pausada
+function QWF(){var o={dpen:10,pple:10,leg:10,adm:10,dcon:10,dhum:10,dciv:5,mleg:5,crim:5,lopc:5};if(loPaused())o.lopc=0;return o}
+function incPend(sid){var s=sub(sid),o={a4:0,a3:0};if(!s)return o;s.tp.forEach(function(t,i){if(!cntOK(s,i)||t.d)return;var v=t.inc||0;if(v>=4)o.a4++;else if(v==3)o.a3++});return o}
+function fwGap(by,tm){var W=QWF(),gap=null,gv=0,gi=-1;Object.keys(W).forEach(function(sid){if(!W[sid]||!mwOf(sid))return;var sh=(by[sid]||0)/tm,w=W[sid]/80,d=w-sh,ip=incPend(sid).a4;if(sh<w/2&&(d>gv+0.005||(Math.abs(d-gv)<=0.005&&ip>gi))){gv=d;gap=sid;gi=ip}});return gap}
+function fwGapTxt(gap,by,tm){var s=sub(gap),ip=incPend(gap);return SN(s)+' recebeu '+Math.round((by[gap]||0)/tm*100)+'% do seu tempo, mas vale '+(Math.round(QWF()[gap]/80*1000)/10).toString().replace('.',',')+'% da prova'+(ip.a4?' e ainda tem '+ip.a4+' tema'+(ip.a4>1?'s':'')+' de altíssima incidência por estudar':'')+': 2 sessões a mais nesta semana.'}
+// card novo: Equilíbrio da semana (o restante do Painel não muda)
+function cardEq(){var t=today(),ini=addD(t,-6),by={},tm=0,W=QWF();S.logs.forEach(function(l){if(l.date>=ini&&l.date<=t){by[l.sid]=(by[l.sid]||0)+(+l.min||0);tm+=+l.min||0}});
+ var ids=['dpen','pple','leg','dcon','adm','dhum','dciv','mleg','crim','lopc'].filter(function(id){return sub(id)}),mx=0;ids.forEach(function(id){mx=Math.max(mx,(W[id]||5)/80,tm?(by[id]||0)/tm:0)});mx=mx||1;
+ var h='<div class="card eqw"><h2>Equilíbrio da semana</h2><p class="mu">Últimos 7 dias. <b>Tempo:</b> barra clara = quanto a disciplina vale na prova (peso do edital); barra escura = sua parte do tempo. <b>Risco:</b> temas de altíssima e alta incidência ainda por estudar.</p>';
+ h+=ids.map(function(id){var s=sub(id),w=(id=='lopc'?5:W[id])/80,sh=tm?(by[id]||0)/tm:0,ip=incPend(id),paus=id=='lopc'&&!W.lopc,low=!paus&&tm>=120&&sh<w/2;
+  return '<div class="hb"><div class="hbn"><span>'+e(SN(s))+(paus?' <span class="mu">(pausada até o edital)</span>':'')+'</span><span class="mu">'+Math.round(sh*100)+'% do tempo · vale '+(Math.round(w*1000)/10).toString().replace('.',',')+'%</span></div><div class="hbt"><i class="p" style="width:'+(w/mx*100)+'%"></i><i class="d'+(low?' low':'')+'" style="width:'+(sh/mx*100)+'%"></i></div><div class="mu" style="font-size:12px;margin:2px 0 8px">'+(ip.a4?'<b style="color:#c92a2a">'+ip.a4+' de altíssima</b>':'0 de altíssima')+' · '+ip.a3+' de alta por estudar</div></div>'}).join('');
+ return h+'</div>'}
+V.painel=(function(b){return function(){var h=b();try{var c=cardEq(),k='<div class="card"><h2>Horas planejadas x realizadas</h2>',i=h.indexOf(k);h=i>=0?h.slice(0,i)+c+h.slice(i):h+c}catch(x){}return h}})(V.painel);
 
 mig4();R();tmInit();cloud();
 </script>
