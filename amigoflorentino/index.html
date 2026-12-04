@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='04/12 00:40';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='04/12 03:22';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4268,6 +4268,16 @@ function fix0412q(){var q=(S.qt||{})['dciv-1'];if(!MAIN||!q||q.x||q.hl||q.f0412q
 qtPend=(function(b){return function(){var L=b();try{var q=(S.qt||{})['dciv-1'];if(q&&q.hl=='ls'&&!lsCivDone())L=L.filter(function(x){return x.tid!='dciv-1'})}catch(e){}return L}})(qtPend);
 try{if(fix0412q()){S.at=Date.now();save()}}catch(x){}
 inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fix0412q();S=s0}catch(x){}return n}})(inflate);
+
+
+// ===== mod53 (04/12/2026): revisão só do que foi estudado de fato
+// entra na revisão: item final do edital (não o título-pai), marcado como concluído E com pelo menos um registro de estudo ou de questões
+var RVLG={k:'',m:null};
+function rvHasLog(id){var k=S.at+'|'+S.logs.length;if(RVLG.k!=k){var m={};S.logs.forEach(function(l){if(l.tid)m[l.tid]=1});RVLG={k:k,m:m}}return !!RVLG.m[id]}
+function rvStudied(id){var r=findT(id);if(!r||!r.t.d)return false;var i=r.s.tp.indexOf(r.t);if(i>=0&&!leaf(r.s,i))return false;if(typeof DUPR!='undefined'&&DUPR[id])return false;return rvHasLog(id)}
+revs=(function(b){return function(){var L=b();try{var o=[];L.forEach(function(x){if(x.kind!='T'){o.push(x);return}var ids=x.bm&&x.bm.length?x.bm:[x.tid],ok=ids.filter(rvStudied);if(!ok.length)return;if(ok.length==ids.length){o.push(x);return}
+ var y={};for(var k in x)y[k]=x[k];y.bm=ok;if(ok.indexOf(y.tid)<0)y.tid=ok[0];y.k='T'+y.tid;y.t=ok.map(function(id){return findT(id).t.n.replace(/\s+$/,'')}).join('; ');o.push(y)});return o}catch(e){return L}}})(revs);
+rvQPend=(function(b){return function(){var L=b();try{return L.filter(function(x){var B=(typeof BLKOF!='undefined'&&BLK[BLKOF[x.tid]])||null,ids=B&&B.t?B.t:[x.tid];return ids.some(rvStudied)})}catch(e){return L}}})(rvQPend);
 
 mig4();R();tmInit();cloud();
 </script>
