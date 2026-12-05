@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='04/12 23:55';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='05/12 00:33';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4296,6 +4296,14 @@ eqMeta=function(D){var L=D.L.filter(function(d){return !d.paus}),W=340,X0=26,TW=
  ["Nenhuma disciplina em prioridade: o tempo está equilibrado com o que falta.","Nenhuma disciplina em prioridade: os temas concluídos estão em dia com o que falta."]];
  R.forEach(function(x){if(src.indexOf(x[0])<0)throw new Error('eqPri: '+x[0].slice(0,30));src=src.split(x[0]).join(x[1])});eqPri=(0,eval)('('+src+')')}catch(x){try{console.log('mod54',x.message)}catch(y){}}})();
 eqFeito=(function(b){return function(D){return b(D).replace('></i>Concluídos</span>','></i>Concluídos (alta/altíssima)</span>')}})(eqFeito);
+
+
+// ===== mod55 (05/12/2026): peso de Penal, Processo Penal e Legislação pela prova FGV da PCMG (edital 1/2024)
+// No edital: Penal 15 e Processo Penal 15, cada um com a sua legislação extravagante. Na prova: ~4 de 15 em Penal e ~4 de 15 em Processo Penal foram de lei extravagante
+// → Penal 11, Processo Penal 11, Legislação 8 (as 30 questões continuam somando 30; total 80)
+var PW30={dpen:11,pple:11,leg:8};
+QWF=(function(b){return function(){var o=b();Object.keys(PW30).forEach(function(k){if(o[k]!=null)o[k]=PW30[k]});return o}})(QWF);
+rodWeights=(function(b){return function(ph){var o=b.apply(this,arguments);Object.keys(PW30).forEach(function(k){if(o[k])o[k]=PW30[k]});return o}})(rodWeights);
 
 mig4();R();tmInit();cloud();
 </script>
