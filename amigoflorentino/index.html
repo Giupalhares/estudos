@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='04/12 03:22';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='04/12 23:55';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4278,6 +4278,42 @@ function rvStudied(id){var r=findT(id);if(!r||!r.t.d)return false;var i=r.s.tp.i
 revs=(function(b){return function(){var L=b();try{var o=[];L.forEach(function(x){if(x.kind!='T'){o.push(x);return}var ids=x.bm&&x.bm.length?x.bm:[x.tid],ok=ids.filter(rvStudied);if(!ok.length)return;if(ok.length==ids.length){o.push(x);return}
  var y={};for(var k in x)y[k]=x[k];y.bm=ok;if(ok.indexOf(y.tid)<0)y.tid=ok[0];y.k='T'+y.tid;y.t=ok.map(function(id){return findT(id).t.n.replace(/\s+$/,'')}).join('; ');o.push(y)});return o}catch(e){return L}}})(revs);
 rvQPend=(function(b){return function(){var L=b();try{return L.filter(function(x){var B=(typeof BLKOF!='undefined'&&BLK[BLKOF[x.tid]])||null,ids=B&&B.t?B.t:[x.tid];return ids.some(rvStudied)})}catch(e){return L}}})(rvQPend);
+
+
+// ===== mod54 (04/12/2026): Equilíbrio da semana mede tempo E conclusão de temas
+// meta de tempo = peso ÷ soma dos pesos ATIVOS (Lei Orgânica pausada fora); tempo só de disciplinas ativas;
+// meta de temas da semana = ritmo do plano (cerca de 14 temas/semana repartidos pelo peso); Prioridade pela conclusão, não pelo tempo
+function eqHM(m){m=Math.round(m||0);return Math.floor(m/60)+'h'+('0'+m%60).slice(-2)}
+eqData=(function(b){return function(){var D=b(),W=QWF(),T=0,t=today(),ini=addD(t,-6),by={},tm=0,th={},all={};for(var k in W)T+=W[k]||0;T=T||80;
+ S.logs.forEach(function(l){var m=Math.max(0,+l.min||0);if(l.tid)all[l.tid]=(all[l.tid]||0)+m;if(l.date<ini||l.date>t||!W[l.sid])return;by[l.sid]=(by[l.sid]||0)+m;tm+=m;if(l.tid&&m>0){var o=th[l.sid]=th[l.sid]||{};o[l.tid]=(o[l.tid]||0)+m}});
+ D.tm=tm;D.L.forEach(function(d){var s=sub(d.id);d.w=d.paus?5/80:(W[d.id]||0)/T;d.min=by[d.id]||0;d.sh=tm?d.min/tm:0;
+  var cn=0;s.tp.forEach(function(x,i){if(cntOK(s,i)&&x.d&&x.dt&&x.dt>=ini&&x.dt<=t)cn++});d.cn=cn;d.cm=d.paus?0:Math.max(1,Math.round(14*(W[d.id]||0)/T));d.cr=d.cm?cn/d.cm:0;
+  var o=th[d.id]||{},ids=Object.keys(o).filter(function(id){var r=findT(id);if(!r)return false;var i=r.s.tp.indexOf(r.t);return i>=0&&cntOK(r.s,i)});d.nt=ids.length;
+  var top=ids.sort(function(a,b){return o[b]-o[a]})[0];d.big=null;if(top&&d.min&&o[top]/d.min>=.5){var r=findT(top);if(r&&!r.t.d)d.big={n:tNum(r.t)+' '+r.t.n.replace(/^[\d.]+\s*/,'').slice(0,32),m:all[top]}}});return D}})(eqData);
+eqMeta=function(D){var L=D.L.filter(function(d){return !d.paus}),W=340,X0=26,TW=230,s=eqSvgDefs(),yy=4;
+ s=s.replace('</defs>','<linearGradient id="eqheat" x1="'+X0+'" x2="'+(X0+TW)+'" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#e03131"/><stop offset=".35" stop-color="#f76707"/><stop offset=".68" stop-color="#fcc419"/><stop offset=".92" stop-color="#94d82d"/><stop offset="1" stop-color="#2f9e44"/></linearGradient></defs>');
+ var bar=function(y,p,lbl,kind){var pc=Math.min(1,p),ok=p>=1,over=kind=='t'&&p>=2,col=over?'#e8590c':ok?'#2b8a3e':p>=.66?'#b08900':p>=.33?'#d9480f':'#c92a2a',o='<text x="'+(X0-6)+'" y="'+(y+11)+'" font-size="11" text-anchor="end">'+(kind=='t'?'⏱':'✓')+'</text><rect x="'+X0+'" y="'+y+'" width="'+TW+'" height="14" rx="7" fill="url(#eqtk)"/>';
+  if(pc>0)o+='<clipPath id="eqc'+kind+y+'"><rect x="'+X0+'" y="'+y+'" width="'+Math.max(14,pc*TW)+'" height="14" rx="7"/></clipPath><g clip-path="url(#eqc'+kind+y+')"><rect x="'+X0+'" y="'+y+'" width="'+TW+'" height="14" fill="url(#eqheat)"/><rect x="'+X0+'" y="'+y+'" width="'+TW+'" height="14" fill="url(#eqgl)"/></g>';
+  return o+'<text x="'+(X0+TW+8)+'" y="'+(y+11.5)+'" font-size="11.5" font-weight="700" fill="'+col+'">'+(over?'↑ ':ok?'✓ ':'')+lbl+'</text>'};
+ L.forEach(function(d){var pt=d.w?d.sh/d.w:0,info=d.nt+' tema'+(d.nt==1?'':'s')+' na semana · '+eqHM(d.min)+(d.big?' · '+d.big.n+' em andamento ('+eqHM(d.big.m)+')':'');
+  s+='<text x="2" y="'+(yy+12)+'" font-size="13" font-weight="700">'+e(d.n)+'</text><text x="2" y="'+(yy+26)+'" font-size="10.5" fill="#6b7280">'+e(info.length>62?info.slice(0,61)+'…':info)+'</text>';
+  s+=bar(yy+32,pt,Math.round(pt*100)+'%','t')+bar(yy+50,d.cr,d.cn+' de '+d.cm,'c');yy+=74});
+ var stuck=L.filter(function(d){return d.w&&d.sh/d.w>=1&&d.cn==0&&d.big}).map(function(d){return d.n}),lowc=L.filter(function(d){return d.cr<.5&&!(d.w&&d.sh/d.w>=1&&d.cn==0&&d.big)}).map(function(d){return d.n});
+ var lead=!D.tm?'Sem estudo registrado nos últimos 7 dias.':(stuck.length?'<b>'+e(eqNames(stuck))+'</b>: tempo na meta, mas nenhum tema concluído na semana (tema grande em andamento). ':'')+(lowc.length?'Poucos temas concluídos em <b>'+e(eqNames(lowc))+'</b>.':'');
+ var warn=D.tm&&D.tm<240?'<p class="mu" style="font-size:12px">Só '+eqHM(D.tm)+' registradas nos últimos 7 dias: as porcentagens de tempo ainda variam muito.</p>':'';
+ return '<p class="eql">'+(lead||'Tempo e temas concluídos perto da meta em todas as disciplinas.')+'</p>'+warn+'<div class="eqlg"><span>⏱ tempo dos últimos 7 dias × peso no edital</span><span>✓ temas concluídos na semana × meta do plano</span></div><svg viewBox="0 0 '+W+' '+(yy+4)+'" width="100%" style="max-width:420px;display:block;margin:0 auto">'+s+'</svg><p class="mu" style="font-size:12px">⏱ 100% = a disciplina recebeu a fatia do seu tempo que o peso dela pede (ex.: peso 10 = '+(Math.round(10/(function(){var W=QWF(),T=0;for(var k in W)T+=W[k]||0;return T||80})()*1000)/10).toString().replace('.',',')+'% do tempo). ↑ acima do dobro. ✓ meta de temas: '+L.map(function(d){return d.sn+' '+d.cm}).join(', ')+'.</p>'};
+// Prioridade: conclusão de temas na semana (não o tempo) + temas de altíssima por estudar; "Em dia" só com menos de 5 de altíssima
+(function(){try{var src=eqPri.toString(),R=[
+ ["var r=d.w?d.sh/d.w:0,v=d.c.p4","var r=d.cr,v=d.c.p4"],
+ [".sort(function(a,b){return b.pr-a.pr});",".sort(function(a,b){var tg=function(q){return q.pr>=.6?2:(q.pr>=.4||q.v>=5)?1:0};return tg(b)-tg(a)||b.pr-a.pr||b.v-a.v||a.r-b.r});"],
+ ["tempo nos últimos 7 dias, em relação à meta (peso do edital)","temas concluídos nos últimos 7 dias, em relação à meta"],
+ ["var tag=p.pr>=.6?'Prioridade':p.pr>=.4?'Atenção':'Em dia',tc=p.pr>=.6?'#e03131':p.pr>=.4?'#f76707':'#2f9e44';","var tag=p.pr>=.6?'Prioridade':(p.pr>=.4||p.v>=5)?'Atenção':'Em dia',tc=p.pr>=.6?'#e03131':(p.pr>=.4||p.v>=5)?'#f76707':'#2f9e44';"],
+ ["⏱ '+Math.round(p.r*100)+'% da meta · 🎯 '+p.v+' de altíssima","✓ '+p.d.cn+' de '+p.d.cm+' '+(p.d.cm==1?'tema':'temas')+' · ⏱ '+Math.round((p.d.w?p.d.sh/p.d.w:0)*100)+'% tempo · 🎯 '+p.v+' de altíssima"],
+ ["menos tempo do que o peso pede e muito tema que cai por estudar","poucos temas concluídos na semana e muito tema que cai por estudar"],
+ ["<text x=\"'+(px+10)+'\" y=\"'+(ys(mx)+18)+'\" font-size=\"11\" font-weight=\"800\" fill=\"rgba(201,42,42,.8)\" letter-spacing=\".5\">PRIORIDADE MÁXIMA</text>","<text x=\"'+(xs(1)-8)+'\" y=\"'+(ys(9.5)-7)+'\" font-size=\"11\" font-weight=\"800\" fill=\"rgba(201,42,42,.8)\" text-anchor=\"end\" letter-spacing=\".5\">PRIORIDADE MÁXIMA</text>"],
+ ["Nenhuma disciplina em prioridade: o tempo está equilibrado com o que falta.","Nenhuma disciplina em prioridade: os temas concluídos estão em dia com o que falta."]];
+ R.forEach(function(x){if(src.indexOf(x[0])<0)throw new Error('eqPri: '+x[0].slice(0,30));src=src.split(x[0]).join(x[1])});eqPri=(0,eval)('('+src+')')}catch(x){try{console.log('mod54',x.message)}catch(y){}}})();
+eqFeito=(function(b){return function(D){return b(D).replace('></i>Concluídos</span>','></i>Concluídos (alta/altíssima)</span>')}})(eqFeito);
 
 mig4();R();tmInit();cloud();
 </script>
