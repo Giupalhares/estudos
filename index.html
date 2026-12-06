@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='05/12 00:33';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='06/12 12:08';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -3052,7 +3052,14 @@ function rs16Fix(){var ch=0,sb={};S.u=S.u||{};S.pp=S.pp||{};S.tr=S.tr||{};
 function prAuto(){}
 inflate=(function(b){return function(o){if(o&&o.xs&&o.xs.length){var have={};NM.forEach(function(x){have[x[0]]=1});var dup=o.xs.filter(function(s){return have[s.id]});o.xs=o.xs.filter(function(s){return !have[s.id]});dup.forEach(function(s){(s.tp||[]).forEach(function(t){if(t.d){o.d=o.d||{};if(!o.d[t.id])o.d[t.id]=t.dt||1}})})}
  var n=b(o),s0=S;try{S=n;legNorm();rs16Fix()}catch(x){}finally{S=s0}return n}})(inflate);
-(function(){try{var o=JSON.parse(JSON.stringify(slim()));S=inflate(o);MEM=S;PLC.k='';TRC.k='';try{localStorage.setItem(K,JSON.stringify(slim()))}catch(x){}}catch(x){}})();
+(function(){try{var o=JSON.parse(JSON.stringify(slim()));
+ // matérias criadas depois do load() (ex.: Legislação, NM.push em mod tardio): recupera do estado gravado o que o 1º inflate descartou
+ try{var raw=JSON.parse(localStorage.getItem(K)||'null');if(raw){var ld={},nw={};S.subs.forEach(function(s){ld[s.id]=1});NM.forEach(function(x){if(!ld[x[0]])nw[x[0]]=1});
+  var late=function(id){var m=String(id).match(/^(.+)-\d+$/);return !!(m&&nw[m[1]])};
+  ['d','c'].forEach(function(k){if(raw[k]){o[k]=o[k]||{};Object.keys(raw[k]).forEach(function(id){if(late(id)&&o[k][id]==null)o[k][id]=raw[k][id]})}});
+  if(raw.ct){o.ct=o.ct||{};Object.keys(raw.ct).forEach(function(sid){if(nw[sid]&&!o.ct[sid])o.ct[sid]=raw.ct[sid]})}
+  (raw.del||[]).forEach(function(id){if(late(id)&&(o.del||[]).indexOf(id)<0)(o.del=o.del||[]).push(id)})}}catch(x){}
+ S=inflate(o);MEM=S;PLC.k='';TRC.k='';try{localStorage.setItem(K,JSON.stringify(slim()))}catch(x){}}catch(x){}})();
 
 // ---- 3. Revisões: só de assunto estudado; teto automático de 6 por dia; erros do caderno e lei seca do tema entram na revisão do assunto
 var RVCAP=6;
@@ -4304,6 +4311,16 @@ eqFeito=(function(b){return function(D){return b(D).replace('></i>Concluídos</s
 var PW30={dpen:11,pple:11,leg:8};
 QWF=(function(b){return function(){var o=b();Object.keys(PW30).forEach(function(k){if(o[k]!=null)o[k]=PW30[k]});return o}})(QWF);
 rodWeights=(function(b){return function(ph){var o=b.apply(this,arguments);Object.keys(PW30).forEach(function(k){if(o[k])o[k]=PW30[k]});return o}})(rodWeights);
+
+
+// ===== mod56 (06/12/2026): Lei de Drogas (leg-0) volta a ficar concluída (você confirmou que estudou; data 02/12, revisão 23/12)
+// Organizações Criminosas (leg-1) NÃO é marcada: continua em andamento até você concluir
+function fix0612(){var r=findT('leg-0');if(!r||r.t.d)return 0;var p=(S.pp||{})['leg-0'];if(!p||p.ok!==1)return 0;
+ r.t.d=true;r.t.dt='2026-12-02';try{heads(r.s)}catch(x){}
+ var o=S.tr['leg-0']=S.tr['leg-0']||{s:1,n:1,lp:0,cs:0,h:'ok'};if(!o.nx||o.nx<'2026-12-23'){o.nx='2026-12-23';o.u=Date.now()}
+ var pl=S.pl;if(pl&&pl.t0&&pl.t0.some(function(x){return x.tid=='leg-0'})){S.pl=null}try{PLC.k=''}catch(x){}return 1}
+try{if(fix0612()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fix0612();S=s0}catch(x){}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
