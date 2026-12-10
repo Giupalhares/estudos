@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='10/12 03:48';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='10/12 03:50';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4354,11 +4354,13 @@ inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fix0612d();S
 var BASEH={'dcon-40':['dcon-41','dcon-42','dcon-43','dcon-44','dcon-45','dcon-46','dcon-47','dcon-48']};
 function baseDone(id){var p=(S.pp||{})[id];return !!(p&&p.ok===1)}
 trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);try{Object.keys(BASEH).forEach(function(bid){var r=findT(bid);if(!r||r.s.id!=sid||baseDone(bid))return;var M=BASEH[bid],i=-1;
- L.forEach(function(x,j){if(i<0&&M.indexOf(x.t.id)>=0&&(x.k=='novo'||x.k=='ponte'))i=j});if(i<0)return;var it={t:r.t,k:ppOf(bid)?'parc':'ponte'};L=L.slice(0,i).concat([it]).concat(L.slice(i).filter(function(x){return x.t.id!=bid}))})}catch(e){}return L}})(trailOf);
+ L.forEach(function(x,j){if(i<0&&M.indexOf(x.t.id)>=0&&(x.k=='novo'||x.k=='ponte'))i=j});if(i<0)return;var it={t:r.t,k:ppOf(bid)?'parc':'novo'};L=L.slice(0,i).concat([it]).concat(L.slice(i).filter(function(x){return x.t.id!=bid}))})}catch(e){}return L}})(trailOf);
 // plano de hoje já montado: se tem um subitem do 3.12 e a base ainda não foi concluída, troca pela base
-function baseFixT0(){var p=S.pl,ch=0;if(!p||!p.t0)return 0;Object.keys(BASEH).forEach(function(bid){if(baseDone(bid))return;var M=BASEH[bid],has=p.t0.some(function(x){return x.tid==bid});
- p.t0.forEach(function(x,j){if(!has&&M.indexOf(x.tid)>=0&&(x.k=='novo'||x.k=='ponte')&&!sesDone(x)){var r=findT(bid);p.t0[j]={d:x.d,sid:r.s.id,tid:bid,k:'ponte',w:'',pu:x.pu};has=1;ch=1}})});if(ch){p.c=Date.now();try{PLC.k=''}catch(e){}}return ch}
+function baseFixT0(){var p=S.pl,ch=0;if(!p||!p.t0)return 0;Object.keys(BASEH).forEach(function(bid){if(baseDone(bid))return;var M=BASEH[bid],has=p.t0.some(function(x){return x.tid==bid});p.t0.forEach(function(x){if(x.tid==bid&&x.k=='ponte'){x.k='novo';ch=1}});
+ p.t0.forEach(function(x,j){if(!has&&M.indexOf(x.tid)>=0&&(x.k=='novo'||x.k=='ponte')&&!sesDone(x)){var r=findT(bid);p.t0[j]={d:x.d,sid:r.s.id,tid:bid,k:'novo',w:'',pu:x.pu};has=1;ch=1}})});if(ch){p.c=Date.now();try{PLC.k=''}catch(e){}}return ch}
 curPlan=(function(b){return function(){try{if(baseFixT0()){MEM=S;try{localStorage.setItem(K,JSON.stringify(slim()))}catch(e){}}}catch(e){}return b.apply(this,arguments)}})(curPlan);
+// a base 3.12 tem incidência alta (o tema caiu): não mostrar o aviso "Vale a pena estudar?"
+semIncHoje=(function(b){return function(){return b().filter(function(x){return !BASEH[x.tid]})}})(semIncHoje);
 
 mig4();R();tmInit();cloud();
 </script>
