@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 06:39';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='13/12 06:52';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4408,6 +4408,31 @@ inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;motsFix();S=
 function dupHide(){var o={};S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(typeof DUPR!='undefined'&&DUPR[t.id])o[t.id]=1;else if(!leaf(s,i)){var ds=descIdx(s,i);if(ds.length&&ds.every(function(j){return DUPR[s.tp[j].id]}))o[t.id]=1}})});return o}
 V.edital=(function(b){return function(){var h=b();try{var H=dupHide();if(!Object.keys(H).length)return h;var d=document.createElement('div');d.innerHTML=h;
  Object.keys(H).forEach(function(id){var x=d.querySelector('input[onchange="tog(\''+id+'\')"]');var r=x&&x.closest('.row');if(r)r.remove()});return d.innerHTML}catch(e){return h}}})(V.edital);
+
+
+// ===== mod65 (13/12/2026): mais duplicações do edital
+// 1) Proc. Penal 6.22.10 a 6.22.14 (Restrição de liberdade, Prisão em flagrante, Preventiva, Liberdade provisória, Cautelares diversas) repetem 6.6, 6.7 e 6.8 → passam a ser cópias (não entram no plano nem nos totais; ficam marcadas quando o original for concluído)
+(function(){var M={'pple-108':'pple-22','pple-109':'pple-23','pple-110':'pple-24','pple-111':'pple-26','pple-112':'pple-31'};Object.keys(M).forEach(function(k){if(findT(k)&&findT(M[k]))DUPR[k]=M[k]})})();
+trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);return L.filter(function(x){return !DUPR[x.t.id]})}})(trailOf);
+// 2) aba Edital de Proc. Penal: as leis que estão em Legislação Extravagante (6.23 e a lista solta de leis) não aparecem repetidas — ficam só na disciplina Legislação
+dupHide=(function(b){return function(){var o=b();S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(LEGR[t.id]&&t.id!='pple-25')o[t.id]=1})});
+ S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(leaf(s,i)||!o[t.id]||!LEGR[t.id]&&!DUPR[t.id]){}var n=tNum(t);if(leaf(s,i)||!n)return;var vis=s.tp.some(function(x){var m=tNum(x);return m&&m.indexOf(n+'.')==0&&!o[x.id]});if(vis)delete o[t.id];else if(s.tp.some(function(x){var m=tNum(x);return m&&m.indexOf(n+'.')==0}))o[t.id]=1})});return o}})(dupHide);
+
+// ===== mod66 (13/12/2026): reestudo não toma a vaga de tema novo
+// "Reestudar" (tema já concluído com erros) sai do plano; vira correção curta nas revisões (questões erradas primeiro) em até 2 dias.
+// Volta a ser sessão completa só se você errar de novo nas revisões DEPOIS de ter concluído o tema (2 erros seguidos).
+function reaFull(tid){var r=findT(tid),o=(S.tr||{})[tid];return !!(r&&o&&o.res=='er'&&(o.cs||0)>=2&&o.last&&r.t.dt&&o.last>r.t.dt)}
+function reaSched(tid){var o=S.tr[tid]=S.tr[tid]||{s:0,n:0,lp:0,cs:0,h:''},lim=addD(today(),2);if(!o.nx||o.nx>lim){o.nx=lim;o.u=Date.now();return 1}return 0}
+trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);try{return L.filter(function(x){if(x.k!='rea')return true;if(reaFull(x.t.id))return true;try{reaSched(x.t.id)}catch(e){}return false})}catch(e){return L}}})(trailOf);
+// 13/12: hoje, no lugar do reestudo de 1.4.3 Poder normativo, entram 1.5.5 a 1.5.9; 1.5.2 Classificação marcado como estudado; 1.4.3 vai para a correção de erros em 15/12
+function fix1312c(){if(!MAIN||(S.u&&S.u._f1312c))return 0;var t=today();if(t!='2026-12-13')return 0;S.u=S.u||{};S.u._f1312c=Date.now();
+ var r=findT('adm-33');if(r&&!r.t.d)setDone('adm-33',true,t);
+ var o=S.tr['adm-27']=S.tr['adm-27']||{s:0,n:0,lp:0,cs:0,h:''};o.nx='2026-12-15';o.u=Date.now();
+ var p=S.pl;if(p&&p.ini==t){var keep=(p.t0||[]).filter(function(x){return x.sid!='adm'});var nw=['adm-36','adm-37','adm-38','adm-39','adm-40'].filter(function(id){var q=findT(id);return q&&!q.t.d}).map(function(id){return {d:t,sid:'adm',tid:id,k:'novo',w:'',pu:1}});p.t0=nw.concat(keep);p.c=Date.now();try{PLC.k=''}catch(e){}}
+ return 1}
+try{if(fix1312c()){S.at=Date.now();save()}}catch(x){}
+// tema concluído que tem questões respondidas (banco/simulados) também entra na revisão, mesmo sem registro de teoria
+rvHasLog=(function(b){return function(id){if(b(id))return true;var o=(S.tr||{})[id];return !!(o&&(o.n||0)>0)}})(rvHasLog);
 
 mig4();R();tmInit();cloud();
 </script>
