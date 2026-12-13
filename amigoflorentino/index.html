@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 00:27';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='13/12 00:32';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4399,6 +4399,17 @@ function mkAbrir(tid){var P=qtParent(tid),r=findT(tid);if(!r)return;var s=r.s,L=
 function mkFecha(){var x=document.getElementById('mkov');if(x)x.remove()}
 function mkSalvar(){var n=0;[].slice.call(document.querySelectorAll('#mkov .mkc')).forEach(function(c){if(c.checked&&!c.disabled){setDone(c.value,true);n++}});mkFecha();try{PLC.k=''}catch(x){}save();R();toast(n?n+' item'+(n>1?'s':'')+' marcado'+(n>1?'s':'')+' como estudado'+(n>1?'s':'')+'.':'Nada marcado.')}
 V.painel=(function(b){return function(){var h=b();try{var p=S.pl;if(p&&p.ini==today())(p.t0||[]).forEach(function(x){var r=findT(x.tid);if(!r||r.t.d&&!qtParent(x.tid))return;var bt='<button class="dgo" onclick="estudar(\''+x.sid+'\',\''+x.tid+'\')">Começar</button>';var i=h.indexOf(bt);if(i<0)return;var j=h.indexOf('</li>',i);if(j<0)return;h=h.slice(0,j)+'<button class="dgo dtr" onclick="mkAbrir(\''+x.tid+'\')" title="Marcar os itens que você estudou">Marcar itens</button>'+h.slice(j)})}catch(e){}return h}})(V.painel);
+
+
+// ===== mod62 (13/12/2026)
+// 1) tarefa de "Questões do tema" atrasada (de outro dia) que você completa hoje fica na tela com ✓ até o fim do dia, em vez de sumir
+qtPend=(function(b){return function(){var L=b(),t=today();try{var have={};L.forEach(function(x){have[x.tid]=1});Object.keys(S.qt||{}).forEach(function(tid){var q=S.qt[tid];if(!q||have[tid]||!q.d||q.d>=t)return;var r=findT(tid);if(!r)return;
+ var today_n=qtProg(tid,t);if(!today_n)return;var p=qtProg(tid,q.d);if(p<q.n)return;if(qtParent(tid)){var P=qtParent(tid);if(have[P.t.id])return}L.push({tid:tid,s:r.s,t:r.t,d:q.d,p:q.n,n:q.n,done:true})})}catch(e){}return L}})(qtPend);
+// 2) as 5 questões de Administrativo lançadas após a meia-noite de 13/12 (1.5.1 a 1.5.3) contam como do item 1.5.1 Conceito, com 15 min
+function fix1312b(){if(!MAIN||(S.u&&S.u._f1312b))return 0;var ids=['dqo9vll','4j8hokx','h9wqlpo','lduvs4y','cl2q9tf'],L=S.logs.filter(function(l){return ids.indexOf(l.id)>=0});if(!L.length)return 0;S.u=S.u||{};S.u._f1312b=Date.now();
+ L.forEach(function(l,i){l.tid='adm-32';l.min=i?0:15;l.u=Date.now()});return 1}
+try{if(fix1312b()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fix1312b();S=s0}catch(x){}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
