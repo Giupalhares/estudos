@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 07:07';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='13/12 16:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4505,6 +4505,40 @@ revs=(function(b){return function(){var L=b();RV0=L;try{var have={};L.forEach(fu
   var y=host;if(!y._cp){var z={};for(var k in y)z[k]=y[k];z._cp=1;z.bm=(y.bm||[y.tid]).slice();var ix=L.indexOf(y);L[ix]=z;(z.bm).forEach(function(m){have[m]=z});y=z}y.bm.push(t.id);y.t=String(y.t)+'; '+t.n.replace(/\s+$/,'');have[t.id]=y})})}catch(e){}return L}})(revs);
 
 try{rvSeedScan();save()}catch(x){}
+
+// 13/12: cronômetro — "Também estudei nesta sessão": marcar outros itens junto e ticar todos ao salvar
+var XTA=0;
+function xtRoot(r){var s=r.s,i=r.i;for(var j=i;j>=0;j--){var n=tNum(s.tp[j]);if(n&&n.split('.').length<=2&&(j==i||descIdx(s,j).indexOf(i)>=0))return j}return -1}
+function xtOk(s,i){var t=s.tp[i];return leaf(s,i)?!t.d:!(t.d||baseDone(t.id))}
+function xtList(){var r=findT(TM.tid);if(!r)return [];var s=r.s,L=[];if(XTA)L=s.tp.map(function(t,i){return i});else{var k=xtRoot(r);L=k<0?s.tp.map(function(t,i){return i}):[k].concat(descIdx(s,k))}
+ return L.filter(function(i){var t=s.tp[i];return t.id!=TM.tid&&!(typeof DUPR!='undefined'&&DUPR[t.id])&&(xtOk(s,i)||(TM.xt||[]).indexOf(t.id)>=0)}).map(function(i){return {t:s.tp[i],h:!leaf(s,i)}})}
+function xtAbrir(){if(!TM.tid||TM.tid.charAt(0)=='L')return;xtFecha();var L=xtList(),sel=TM.xt||[],d=document.createElement('div');d.id='xtov';d.className='trov';
+ d.innerHTML='<div class="trbx"><h3>Também estudei nesta sessão</h3><p class="mu">Marque os outros itens que você estudou junto. Ao salvar o cronômetro, todos ficam concluídos hoje e o tempo é dividido entre eles. Títulos (com subitens) ficam como “base estudada”; o ✓ do título no Edital só aparece quando todos os subitens estiverem concluídos.</p>'+
+ (L.length?L.map(function(x){var t=x.t;return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid rgba(0,0,0,.06);padding-left:'+(2+Math.max(0,(t.lv||1)-2)*14)+'px"><input type="checkbox" class="xtc" value="'+t.id+'"'+(sel.indexOf(t.id)>=0?' checked':'')+' style="width:20px;height:20px;flex:none;margin-top:2px"><span'+(x.h?' style="font-weight:600"':'')+'>'+e(t.n.slice(0,110))+(x.h?' <span class="mu">(título)</span>':'')+'</span></label>'}).join(''):'<p class="mu">Nenhum outro item pendente aqui.</p>')+
+ '<p><button class="btn g" style="margin-top:8px" onclick="XTA=XTA?0:1;xtGuarda();xtAbrir()">'+(XTA?'Mostrar só este tema':'Mostrar todos os itens da matéria')+'</button></p>'+
+ '<p style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="xtGuarda();xtFecha();R()">OK</button><button class="btn g" onclick="xtFecha()">Cancelar</button></p></div>';document.body.appendChild(d)}
+function xtGuarda(){var ov=document.getElementById('xtov');if(!ov)return;var vis=[],on=[];[].slice.call(ov.querySelectorAll('.xtc')).forEach(function(c){vis.push(c.value);if(c.checked)on.push(c.value)});TM.xt=(TM.xt||[]).filter(function(id){return vis.indexOf(id)<0}).concat(on);tmSv()}
+function xtFecha(){var x=document.getElementById('xtov');if(x)x.remove()}
+function xtTira(id){TM.xt=(TM.xt||[]).filter(function(x){return x!=id});tmSv();R()}
+function xtRow(){if(!TM.tid||TM.tid.charAt(0)=='L')return '';var X=(TM.xt||[]).filter(function(id){return !!findT(id)});
+ return '<div class="xtr" style="margin:8px 0 4px"><div class="mu" style="margin-bottom:4px">Também estudei nesta sessão'+(X.length?' (ficam concluídos ao salvar; o tempo é dividido por '+(X.length+1)+')':'')+':</div>'+
+ X.map(function(id){var t=findT(id).t;return '<span class="tag" style="display:inline-flex;gap:6px;align-items:center;margin:2px 4px 2px 0;cursor:default">'+e(t.n.slice(0,48))+'<button type="button" onclick="xtTira(\''+id+'\')" style="border:0;background:none;cursor:pointer;font-size:14px;padding:0 2px" title="Tirar">×</button></span>'}).join('')+
+ '<button type="button" class="btn g" style="padding:6px 10px;font-size:13px" onclick="xtAbrir()">+ Marcar outros itens</button></div>'}
+finRow=(function(b){return function(){var h=b();if(!h)return h;try{var i=h.lastIndexOf('</div>');return h.slice(0,i)+xtRow()+h.slice(i)}catch(x){return h}}})(finRow);
+estudar=(function(b){return function(sid,tid){if(TM.tid!=tid&&!(TM.run||TM.acc>0))TM.xt=[];return b.apply(this,arguments)}})(estudar);
+tmSel=(function(b){return function(v){TM.xt=[];return b(v)}})(tmSel);
+tmSaveLog=(function(b){return function(){var X=(TM.xt||[]).filter(function(id){return id!=TM.tid&&!!findT(id)}),main=TM.tid,n=S.logs.length,r=b.apply(this,arguments);
+ if(S.logs.length>n&&X.length){try{var lg=S.logs[S.logs.length-1],k=X.length+1,tot=+lg.min||0,sh=Math.max(1,Math.round(tot/k));if(tot>=k){lg.min=Math.max(1,tot-sh*(k-1))}else sh=0;
+  X.forEach(function(id){var r1=findT(id);if(!r1)return;if(sh)S.logs.push({id:uid(),date:lg.date,sid:r1.s.id,tid:id,min:sh,ac:0,er:0,br:0,pg:0,au:0,pr:'',ts:lg.ts||'',bc:lg.bc||'',xj:lg.id,u:Date.now()});
+   if(leaf(r1.s,r1.i))setDone(id,true,lg.date);else{S.pp=S.pp||{};S.pp[id]={ok:1,w:null,u:Date.now()};S.u=S.u||{};S.u[id]=Date.now()}});
+  TM.xt=[];tmSv();try{PLC.k='';TRC.k=''}catch(x){}S.at=Date.now();save();R();toast('Registrado: '+k+' itens concluídos juntos.')}catch(x){}}
+ else if(S.logs.length>n){TM.xt=[];tmSv()}return r}})(tmSaveLog);
+// 13/12: estudados juntos hoje — 3.12.1, 3.12.1.3 (títulos: base estudada) e 3.12.1.3.2 (concluído)
+function fix1312f(){S.u=S.u||{};if(S.u._f1312f||today()>'2026-12-15')return 0;S.u._f1312f=Date.now();var d='2026-12-13';
+ var r=findT('dcon-46');if(r&&!r.t.d){r.t.d=true;r.t.dt=d;S.u['dcon-46']=Date.now();S.pp=S.pp||{};S.pp['dcon-46']={ok:1,w:null,u:Date.now()};try{heads(r.s)}catch(x){}}S.pp=S.pp||{};['dcon-41','dcon-44'].forEach(function(id){if(findT(id)&&!baseDone(id)){S.pp[id]={ok:1,w:null,u:Date.now()};S.u[id]=Date.now()}});try{PLC.k='';TRC.k=''}catch(x){}return 1}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1312f()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix1312f())save()}catch(x){}
+
 mig4();R();tmInit();cloud();
 </script>
 </body>
