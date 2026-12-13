@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='10/12 03:50';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='12/12 22:46';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4361,6 +4361,19 @@ function baseFixT0(){var p=S.pl,ch=0;if(!p||!p.t0)return 0;Object.keys(BASEH).fo
 curPlan=(function(b){return function(){try{if(baseFixT0()){MEM=S;try{localStorage.setItem(K,JSON.stringify(slim()))}catch(e){}}}catch(e){}return b.apply(this,arguments)}})(curPlan);
 // a base 3.12 tem incidência alta (o tema caiu): não mostrar o aviso "Vale a pena estudar?"
 semIncHoje=(function(b){return function(){return b().filter(function(x){return !BASEH[x.tid]})}})(semIncHoje);
+
+
+// ===== mod59 (12/12/2026): erros com certeza primeiro
+// erro com certeza = a última vez que você fez a questão, marcou "Certeza" e errou. Sai da lista quando você acerta.
+function hcIds(tid){var qh=S.qh||{};return qbAll().filter(function(q){var h=qh[q.id];return h&&h.r=='er'&&h.c=='ok'&&(!tid||(q.t||[]).indexOf(tid)>=0)}).map(function(q){return q.id})}
+// revisão do tema: começa pelas questões do tema em que você errou com certeza
+rvPick=(function(b){return function(tid,stg){var L=b(tid,stg);try{var B=(typeof BLKOF!='undefined'&&BLK[BLKOF[tid]])||null,ids=B&&B.t?B.t:[tid],H=[];ids.forEach(function(m){hcIds(m).forEach(function(q){if(H.indexOf(q)<0)H.push(q)})});if(!H.length)return L;
+ var n=Math.max(L.length,Math.min(H.length,3));return H.concat(L.filter(function(q){return H.indexOf(q)<0})).slice(0,n)}catch(e){return L}}})(rvPick);
+// "Refazer erradas": erros com certeza primeiro
+qbErradas=function(){qbLoad().then(function(){var H=hcIds(),R=qShuf(qbErrIds().filter(function(q){return H.indexOf(q)<0}));qbStart(H.concat(R).slice(0,30),'Refazer erradas (erros com certeza primeiro)')})};
+function qbCerteza(){qbLoad().then(function(){var H=hcIds();if(!H.length){toast('Nenhum erro com certeza pendente.');return}qbStart(H,'Erros com certeza')})}
+cardBank=(function(b){return function(){var h=b();try{var H=hcIds();if(!H.length)return h;var st=0;H.forEach(function(id){var q=qbAll().filter(function(x){return x.id==id})[0],r=q&&q.t&&q.t[0]&&findT(q.t[0]);if(r&&r.t.d)st++});
+ var i=h.lastIndexOf('</section>');return h.slice(0,i)+'<p style="margin-top:8px"><button class="btn" onclick="qbCerteza()">Refazer os '+H.length+' erros com certeza</button></p><p class="mu">'+st+' de '+H.length+' são de temas que você já concluiu e entram primeiro na revisão desses temas. Os outros vieram de provas mistas, antes de estudar o tema: aparecem nas questões do tema quando você estudá-lo.</p>'+h.slice(i)}catch(e){return h}}})(cardBank);
 
 mig4();R();tmInit();cloud();
 </script>
