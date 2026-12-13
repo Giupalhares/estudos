@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 00:22';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='13/12 00:27';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4356,6 +4356,31 @@ qbErradas=function(){qbLoad().then(function(){var H=hcIds(),R=qShuf(qbErrIds().f
 function qbCerteza(){qbLoad().then(function(){var H=hcIds();if(!H.length){toast('Nenhum erro com certeza pendente.');return}qbStart(H,'Erros com certeza')})}
 cardBank=(function(b){return function(){var h=b();try{var H=hcIds();if(!H.length)return h;var st=0;H.forEach(function(id){var q=qbAll().filter(function(x){return x.id==id})[0],r=q&&q.t&&q.t[0]&&findT(q.t[0]);if(r&&r.t.d)st++});
  var i=h.lastIndexOf('</section>');return h.slice(0,i)+'<p style="margin-top:8px"><button class="btn" onclick="qbCerteza()">Refazer os '+H.length+' erros com certeza</button></p><p class="mu">'+st+' de '+H.length+' são de temas que você já concluiu e entram primeiro na revisão desses temas. Os outros vieram de provas mistas, antes de estudar o tema: aparecem nas questões do tema quando você estudá-lo.</p>'+h.slice(i)}catch(e){return h}}})(cardBank);
+
+
+// ===== mod61 (13/12/2026): "Questões do tema" por TEMA (o título com os subitens, ex.: 1.5 Atos Administrativos = 1.5.1 a 1.5.9; o 1.6 não entra)
+// enquanto o tema não estiver todo concluído, os subitens não pedem questões separadas; quando concluir o último, aparece UMA tarefa
+// "Questões do tema: 1.5 Atos Administrativos" (5 questões dos itens e subitens), que vale para todos eles
+function qtParent(tid){var r=findT(tid);if(!r)return null;var i=r.s.tp.indexOf(r.t),lv=r.t.lv||1;if(lv<=1)return null;for(var j=i-1;j>=0;j--){if((r.s.tp[j].lv||1)<lv)return {s:r.s,i:j,t:r.s.tp[j]}}return null}
+function qtLeaves(P){var o=[];descIdx(P.s,P.i).forEach(function(j){var t=P.s.tp[j];if(cntOK(P.s,j))o.push(t)});return o}
+qtPend=(function(b){return function(){var L=b(),t=today(),out=[],G={};try{L.forEach(function(x){var P=qtParent(x.tid);if(!P||x.t.id==P.t.id){out.push(x);return}var k=P.t.id;(G[k]=G[k]||{P:P,a:[]}).a.push(x)});
+ Object.keys(G).forEach(function(k){var g=G[k],lv=qtLeaves(g.P);if(lv.length<2){g.a.forEach(function(x){out.push(x)});return}var all=lv.every(function(t){return t.d});if(!all)return;
+  var dm=lv.reduce(function(m,t){return t.dt&&t.dt>m?t.dt:m},''),d0=g.a.reduce(function(m,x){return x.d>m?x.d:m},''),n=5,p=qtProg(g.P.t.id,dm||d0);
+  if(p>=n){g.a.forEach(function(x){var q=S.qt[x.tid];if(q&&!q.x){q.x=1;q.u=Date.now()}});if(d0<t)return}
+  out.push({tid:g.P.t.id,s:g.P.s,t:g.P.t,d:d0,p:Math.min(p,n),n:n,done:p>=n,tema:1})})}catch(e){return L}return out.sort(function(a,b){return a.d<b.d?-1:1})}})(qtPend);
+// 13/12: as 5 questões de Administrativo lançadas em 12/12 contam como do item 1.5.1 Conceito, com 15 min
+function fix1312(){if(!MAIN||(S.u&&S.u._f1312))return 0;S.u=S.u||{};var L=S.logs.filter(function(l){return l.date=='2026-12-12'&&l.sid=='adm'&&((+l.ac||0)+(+l.er||0)+(+l.br||0))>0&&l.lsi==null});
+ var n=L.reduce(function(a,l){return a+(+l.ac||0)+(+l.er||0)+(+l.br||0)},0);if(!L.length||n!=5)return 0;S.u._f1312=Date.now();L.forEach(function(l,i){l.tid='adm-32';l.ts='Questões';l.min=i?0:15;l.u=Date.now()});return 1}
+try{if(fix1312()){S.at=Date.now();save()}}catch(x){}
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;fix1312();S=s0}catch(x){}return n}})(inflate);
+// "Marcar itens": no Plano de hoje, ao lado de Começar/Trocar — marque de uma vez os subitens do tema que você estudou na sessão
+function mkAbrir(tid){var P=qtParent(tid),r=findT(tid);if(!r)return;var s=r.s,L=P?descIdx(s,P.i).filter(function(j){return leaf(s,j)&&!skpd(s.tp[j].id)}).map(function(j){return s.tp[j]}):[r.t];
+ var d=document.createElement('div');d.id='mkov';d.className='trov';d.innerHTML='<div class="trbx"><h3>Itens estudados</h3><p class="mu">'+e(P?P.t.n:r.t.n)+'<br>Marque o que você estudou nesta sessão. Os marcados ficam concluídos hoje (revisão e questões do tema seguem as regras de sempre).</p>'+
+  L.map(function(t){return '<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid rgba(0,0,0,.06)"><input type="checkbox" class="mkc" value="'+t.id+'"'+(t.d?' checked disabled':'')+(t.id==tid&&!t.d?' checked':'')+' style="width:20px;height:20px;flex:none;margin-top:2px"><span>'+e(t.n.slice(0,100))+(t.d?' <span class="mu">(já concluído)</span>':'')+'</span></label>'}).join('')+
+  '<p style="display:flex;gap:8px;margin-top:12px"><button class="btn" onclick="mkSalvar()">Salvar</button><button class="btn g" onclick="mkFecha()">Cancelar</button></p></div>';mkFecha();document.body.appendChild(d)}
+function mkFecha(){var x=document.getElementById('mkov');if(x)x.remove()}
+function mkSalvar(){var n=0;[].slice.call(document.querySelectorAll('#mkov .mkc')).forEach(function(c){if(c.checked&&!c.disabled){setDone(c.value,true);n++}});mkFecha();try{PLC.k=''}catch(x){}save();R();toast(n?n+' item'+(n>1?'s':'')+' marcado'+(n>1?'s':'')+' como estudado'+(n>1?'s':'')+'.':'Nada marcado.')}
+V.painel=(function(b){return function(){var h=b();try{var p=S.pl;if(p&&p.ini==today())(p.t0||[]).forEach(function(x){var r=findT(x.tid);if(!r||r.t.d&&!qtParent(x.tid))return;var bt='<button class="dgo" onclick="estudar(\''+x.sid+'\',\''+x.tid+'\')">Começar</button>';var i=h.indexOf(bt);if(i<0)return;var j=h.indexOf('</li>',i);if(j<0)return;h=h.slice(0,j)+'<button class="dgo dtr" onclick="mkAbrir(\''+x.tid+'\')" title="Marcar os itens que você estudou">Marcar itens</button>'+h.slice(j)})}catch(e){}return h}})(V.painel);
 
 mig4();R();tmInit();cloud();
 </script>
