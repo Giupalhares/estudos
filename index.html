@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 06:52';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='13/12 07:01';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4363,7 +4363,7 @@ cardBank=(function(b){return function(){var h=b();try{var H=hcIds();if(!H.length
 // "Questões do tema: 1.5 Atos Administrativos" (5 questões dos itens e subitens), que vale para todos eles
 function qtParent(tid){var r=findT(tid);if(!r)return null;var i=r.s.tp.indexOf(r.t),lv=r.t.lv||1;if(lv<=1)return null;for(var j=i-1;j>=0;j--){if((r.s.tp[j].lv||1)<lv)return {s:r.s,i:j,t:r.s.tp[j]}}return null}
 function qtLeaves(P){var o=[];descIdx(P.s,P.i).forEach(function(j){var t=P.s.tp[j];if(cntOK(P.s,j))o.push(t)});return o}
-qtPend=(function(b){return function(){var L=b(),t=today(),out=[],G={};try{L.forEach(function(x){var P=qtParent(x.tid);if(!P||x.t.id==P.t.id){out.push(x);return}var k=P.t.id;(G[k]=G[k]||{P:P,a:[]}).a.push(x)});
+qtPend=(function(b){return function(){var L=b(),t=today(),out=[],G={};try{L.forEach(function(x){var P=qtParent(x.tid),rx=findT(x.tid);if(!P||x.t.id==P.t.id||(rx&&!leaf(rx.s,rx.s.tp.indexOf(rx.t)))){out.push(x);return}var k=P.t.id;(G[k]=G[k]||{P:P,a:[]}).a.push(x)});
  Object.keys(G).forEach(function(k){var g=G[k],lv=qtLeaves(g.P);if(lv.length<2){g.a.forEach(function(x){out.push(x)});return}var all=lv.every(function(t){return t.d});if(!all)return;
   var dm=lv.reduce(function(m,t){return t.dt&&t.dt>m?t.dt:m},''),d0=g.a.reduce(function(m,x){return x.d>m?x.d:m},''),n=5,p=qtProg(g.P.t.id,dm||d0);
   if(p>=n){g.a.forEach(function(x){var q=S.qt[x.tid];if(q&&!q.x){q.x=1;q.u=Date.now()}});if(d0<t)return}
@@ -4433,6 +4433,25 @@ function fix1312c(){if(!MAIN||(S.u&&S.u._f1312c))return 0;var t=today();if(t!='2
 try{if(fix1312c()){S.at=Date.now();save()}}catch(x){}
 // tema concluído que tem questões respondidas (banco/simulados) também entra na revisão, mesmo sem registro de teoria
 rvHasLog=(function(b){return function(id){if(b(id))return true;var o=(S.tr||{})[id];return !!(o&&(o.n||0)>0)}})(rvHasLog);
+
+
+// ===== mod67 (13/12/2026)
+// 1) itens que você marca como estudados (Edital ou "Marcar itens") entram na revisão mesmo sem registro de tempo próprio
+rvHasLog=(function(b){return function(id){if(b(id))return true;var p=(S.pp||{})[id];return !!(p&&p.ok===1)}})(rvHasLog);
+// 2) tema completo (todos os subitens marcados, a partir de 13/12) gera UMA tarefa "Questões do tema" no dia seguinte, valendo para todos os subitens
+function qtThemeScan(){var ch=0;S.qt=S.qt||{};S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(leaf(s,i)||(t.lv||1)<2||S.qt[t.id])return;var L=descIdx(s,i).filter(function(j){return cntOK(s,j)}).map(function(j){return s.tp[j]});if(L.length<2)return;
+ if(!L.every(function(x){return x.d}))return;var dm=L.reduce(function(m,x){return x.dt&&x.dt>m?x.dt:m},'');if(dm<'2026-12-13')return;S.qt[t.id]={d:addD(dm,1),n:5,u:Date.now()};ch=1})});return ch}
+qtPend=(function(b){return function(){try{if(qtThemeScan()){MEM=S;try{localStorage.setItem(K,JSON.stringify(slim()))}catch(e){}}}catch(e){}return b()}})(qtPend);
+// 3) item marcado como estudado sem registro de tempo ganha a 1ª revisão aos 7 dias da conclusão
+function rvSeedScan(){var ch=0,cnt={},bk={};S.tr=S.tr||{};Object.keys(S.tr).forEach(function(k){var o=S.tr[k];if(o&&o.nx){var B=(typeof BLKOF!='undefined'&&BLKOF[k])||k,key=o.nx+'|'+B;if(!bk[key]){bk[key]=1;cnt[o.nx]=(cnt[o.nx]||0)+1}}});
+ S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(!t.d||!t.dt||t.dt<'2026-12-13'||!cntOK(s,i))return;var o=S.tr[t.id];if(o&&o.nx)return;o=S.tr[t.id]=o||{s:0,n:0,lp:0,cs:0,h:''};var B=(typeof BLKOF!='undefined'&&BLKOF[t.id])||t.id,d=addD(t.dt,7),k=0;
+  while(k<10){var key=d+'|'+B;if(bk[key])break;if((cnt[d]||0)<5){bk[key]=1;cnt[d]=(cnt[d]||0)+1;break}d=addD(d,1);k++}o.nx=d;o.u=Date.now();ch=1})});return ch}
+try{if(rvSeedScan()){S.at=Date.now();save()}}catch(x){}
+setDone=(function(b){return function(){var r=b.apply(this,arguments);try{rvSeedScan()}catch(e){}return r}})(setDone);
+inflate=(function(b){return function(o){var n=b(o);try{var s0=S;S=n;rvSeedScan();S=s0}catch(x){}return n}})(inflate);
+revs=(function(b){return function(){var L=b();try{var have={};L.forEach(function(x){(x.bm||[x.tid]).forEach(function(id){have[id]=1})});var G={};
+ S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(!t.d||!t.dt||t.dt<'2026-12-13'||have[t.id]||!cntOK(s,i))return;var o=(S.tr||{})[t.id];if(!o||!o.nx)return;var bk=(typeof BLKOF!='undefined'&&BLKOF[t.id])||t.id,k=bk+'|'+o.nx;(G[k]=G[k]||{s:s,due:o.nx,bk:bk,a:[]}).a.push(t)})});
+ Object.keys(G).forEach(function(k){var g=G[k],t0=g.a[0],o=S.tr[t0.id]||{};L.push({k:'T'+t0.id,tid:t0.id,due:g.due,n:3,stg:o.s||0,s:g.s.name,t:g.a.map(function(t){return t.n.replace(/\s+$/,'')}).join('; '),kind:'T',res:o.res||'',cs:o.cs||0,blk:g.a.length>1?g.bk:undefined,bm:g.a.map(function(t){return t.id})})})}catch(e){}return L}})(revs);
 
 mig4();R();tmInit();cloud();
 </script>
