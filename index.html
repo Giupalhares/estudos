@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='14/12 20:41';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='14/12 20:47';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4538,7 +4538,7 @@ curPlan=(function(b){return function(){var P=b();try{if(!P||!P.lsd||!P.it)return
  P.ls=P.lsd.map(function(a){return a[0]});if(S.pl&&S.pl.ini==P.ini)S.pl.ls0=P.lsd[0].slice()}catch(x){}return P}})(curPlan);
 
 // 14/12: assunto começado vai até o fim antes de abrir outro da matéria.
-// Ordem: parciais → assunto em andamento (o estudado por último, nos últimos 7 dias) → altíssima (parados, depois novos) → parados de alta/média → demais.
+// Ordem: parciais → assunto em andamento (o estudado por último) → assuntos começados e parados (altíssima 1º) → assuntos novos de altíssima (ordem do edital) → demais.
 // Só puxa subitens de incidência média/alta/altíssima (e a base); baixa e sem incidência ficam no fim. 5.15 (leis de 2026) vale por lei.
 function asKey(sid,t){var p=tNum(t).split('.').filter(Boolean);if(sid=='pple'&&p[0]=='6'&&p[1]=='23')return '#'+t.id;return (sid=='dpen'&&p[0]=='5'&&p[1]=='15'?p.slice(0,3):p.slice(0,2)).join('.')||('#'+t.id)}
 function asInfo(sid){var s=sub(sid),G={};if(!s)return G;var lg={};S.logs.forEach(function(l){if(l.sid==sid&&l.tid&&(!lg[l.tid]||lg[l.tid]<l.date))lg[l.tid]=l.date});
@@ -4553,7 +4553,9 @@ trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L||!L.le
  var ord={};pull.forEach(function(x,i){ord[x.t.id]=i});
  pull.sort(function(a,c){var A=rk(a),C=rk(c);if(A[0]!=C[0])return A[0]-C[0];if(A[0]==0&&A[1]!=C[1])return A[1]<C[1]?1:-1;if(A[2]!=C[2])return A[2]-C[2];if(A[3]!=C[3])return A[3]-C[3];return ord[a.t.id]-ord[c.t.id]});
  var gi=function(x){var g=G[asKey(sid,x.t)];return g?g.inc:(x.t.inc||0)};var cur=pull.filter(function(x){return rk(x)[0]==0}),st=pull.filter(function(x){return rk(x)[0]==1});
- return head.concat(cur,st.filter(function(x){return gi(x)>=4}),rest.filter(function(x){return gi(x)>=4&&(x.t.inc||0)>=2}),st.filter(function(x){return gi(x)<4}),rest.filter(function(x){return gi(x)<4||(x.t.inc||0)<2}))}catch(e){return L}}})(trailOf);
+ var ro={};rest.forEach(function(x,i){ro[x.t.id]=i});var gp=function(x){var g=G[asKey(sid,x.t)];return g?g.pos:9e9};
+ var nHi=rest.filter(function(x){return gi(x)>=4&&(x.t.inc||0)>=2}).sort(function(a,c){return gp(a)-gp(c)||ro[a.t.id]-ro[c.t.id]});
+ var oth=rest.filter(function(x){return !(gi(x)>=4&&(x.t.inc||0)>=2)});return head.concat(cur,st,nHi,oth.filter(function(x){return (x.t.inc||0)>=2}),oth.filter(function(x){return (x.t.inc||0)<2}))}catch(e){return L}}})(trailOf);
 try{PLC.k='';TRC.k=''}catch(x){}
 
 mig4();R();tmInit();cloud();
