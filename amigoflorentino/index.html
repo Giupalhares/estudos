@@ -650,7 +650,7 @@ V.plano=function(){var P=planS(),B=blk(),due=revs().filter(function(r){return r.
   if(P.sim&&di==5)h+='<div class="row" style="display:block"><b>📝 Simulado da semana</b><div class="mu">'+m+' min: cerca de 60% resolvendo uma prova ou bloco misto sob tempo e 40% corrigindo, lançando os erros e marcando os assuntos para reestudar.</div><p style="margin:8px 0 0"><button class="btn" onclick="go(\'sim\')">Ir para Simulados</button></p></div>';
   h+='</div>'});
  if(!P.items.length)h+='<div class="card"><p class="mu">Nenhum assunto pendente.</p></div>';
- var LP=lsPend().slice(0,6);if(LP.length)h+='<div class="card"><h2>Lei seca (10 min por dia, fora das sessões)</h2>'+LP.map(function(x,j){var d=new Date(addD(today(),1+j)+'T12:00:00');return '<div class="row b'+x[3]+'"><div class="t"><b>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+': '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="lsTog('+x.i+')">Li</button></div>'}).join('')+'</div>';
+ var LP=lsPend().slice(0,6);if(LP.length)h+='<div class="card"><h2>Lei seca (50 min; súmulas e temas 15 min, fora das sessões)</h2>'+LP.map(function(x,j){var d=new Date(addD(today(),1+j)+'T12:00:00');return '<div class="row b'+x[3]+'"><div class="t"><b>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+': '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="lsTog('+x.i+')">Li</button></div>'}).join('')+'</div>';
  return h};
 // ---- painel estratégico
 function barR(l,p,t){return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+l+'</span><span class="mu">'+t+'</span></div><div class="bar"><i style="width:'+Math.round(Math.max(0,Math.min(1,p||0))*100)+'%"></i></div></div>'}
@@ -906,7 +906,7 @@ V.plano=function(){var P=curPlan(),B=blk(),t=today(),due=revs().filter(function(
   L.forEach(function(x){var s=sub(x.sid),r=findT(x.tid);if(!s||!r)return;var ok=sesDone(x),o={s:s,t:r.t,kind:x.k,why:x.w?[x.w]:[]};
    h+=(ok?'<div class="row" style="opacity:.6"><div class="t">✔ <b class="done">'+e(r.t.n)+'</b><div class="mu">'+e(s.name)+' · sessão feita</div></div></div>':sessH(o,prev,d<=t?dueQ:[]));prev=o});
   if(isSim)h+='<div class="row" style="display:block"><b>📝 Simulado da semana</b><div class="mu">'+m+' min: cerca de 60% resolvendo uma prova ou bloco misto sob tempo e 40% corrigindo e lançando os erros.</div><p style="margin:8px 0 0"><button class="btn" onclick="go(\'sim\')">Ir para Simulados</button></p></div>';
-  if(lsI!=null&&LS[lsI]){var x=LS[lsI],li=S.ls[lsI];h+='<div class="row b'+x[3]+'"><div class="t"><b>📖 Lei seca (10 min): '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="lsTog('+lsI+')">'+(li?'✔ Lido':'Li')+'</button></div>'}
+  if(lsI!=null&&LS[lsI]){var x=LS[lsI],li=S.ls[lsI];h+='<div class="row b'+x[3]+'"><div class="t"><b>📖 '+(x[1]=='A'?'Lei seca (50 min)':'Súmulas e temas (15 min)')+': '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="lsTog('+lsI+')">'+(li?'✔ Lido':'Li')+'</button></div>'}
   h+='</div>'}
  return h};
 function hoje(){var P=curPlan(),t=today(),d=t<P.ini?P.ini:t,L=P.it.filter(function(x){return x.d==d}),due=revs().filter(function(r){return r.due<=t}).length,lsI=P.ls?P.ls[Math.max(0,Math.round((new Date(d+'T12:00:00')-new Date(P.ini+'T12:00:00'))/864e5))]:null;
@@ -1079,7 +1079,7 @@ V.painel=function(){var t=today(),P=curPlan(),dmm=DOM(),EX=ex(),dias=EX.d?dd(EX.
  var tasks=[];if(due)tasks.push({k:'rev',n:due+' revisões vencidas',sub:'Comece por elas',done:false,col:'#7b3fb3',min:Math.min(due,rvCap())*5});
  L.forEach(function(x){var s=sub(x.sid),r=findT(x.tid);if(s&&r)tasks.push({k:'ses',x:x,s:s,t:r.t,n:kLbl(x)+r.t.n,sub:SN(s)+kSub(x),done:sesDone(x),col:sCol(s.id),min:S.sess||90})});
  if(plSims(P).indexOf(dday)>=0)tasks.push({k:'sim',n:'Simulado',sub:'Prova ou bloco misto sob tempo',done:typeof simDone=='function'?simDone(dday):false,col:'#b8860b',min:S.sess||90});
- if(plErr(P,dday))tasks.push({k:'err',n:'Caderno de erros',sub:'Refaça os erros mais repetidos',done:false,col:'#c2185b',min:20});plLs(P,dday).forEach(function(li){if(LS[li])tasks.push({k:'ls',i:li,n:(LS[li][1]=='A'?'Lei seca: ':'Jurisprudência: ')+LS[li][2],sub:SN(sub(LS[li][0])||{id:'',name:''}),done:!!S.ls[li],col:'#546e7a',min:10})});
+ if(plErr(P,dday))tasks.push({k:'err',n:'Caderno de erros',sub:'Refaça os erros mais repetidos',done:false,col:'#c2185b',min:20});plLs(P,dday).forEach(function(li){if(LS[li])tasks.push({k:'ls',i:li,n:(LS[li][1]=='A'?'Lei seca: ':'Jurisprudência: ')+LS[li][2],sub:SN(sub(LS[li][0])||{id:'',name:''}),done:!!S.ls[li],col:'#546e7a',min:(LS[li][1]=='A'?50:15)})});
  var nd=tasks.filter(function(x){return x.done}).length,pct=tasks.length?Math.round(nd/tasks.length*100):0;
  var MS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'],MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],nw=new Date();
  var h='<div class="dash"><header class="dh"><div><h2 class="dtt">Olá! Bom estudo.</h2><p class="dsub">'+MS[nw.getDay()]+', '+nw.getDate()+' de '+MN[nw.getMonth()]+'</p>'+phaseCard(1)+'</div><div class="dha"><button class="btn g" onclick="go(\'plano\')">'+ico('cal',16)+' Ver o plano</button><button class="btn" onclick="go(\'cron\')">'+ico('clock',16)+' Cronômetro</button></div></header>';
@@ -1171,7 +1171,7 @@ V.plano=function(){var P=curPlan(),B=blk(),t=today(),due=revs().filter(function(
    h+=(ok?'<div class="row" style="opacity:.6"><div class="t">✔ <b class="done">'+e(r.t.n)+'</b><div class="mu">'+e(s.name)+' · sessão feita</div></div></div>':sessH(o,prev,d<=t?dueQ:[]));prev=o});
   if(isSim)h+='<div class="row" style="display:block"><b>📝 Simulado</b><div class="mu">'+m+' min: cerca de 60% resolvendo uma prova ou bloco misto sob tempo e 40% corrigindo e lançando os erros.</div><p style="margin:8px 0 0"><button class="btn" onclick="go(\'sim\')">Ir para Simulados</button></p></div>';
   if(plErr(P,d))h+='<div class="row"><div class="t"><b>📕 Caderno de erros (20 min)</b><div class="mu">Refaça os erros das revisões de hoje e os mais repetidos.</div></div><button class="btn g" onclick="go(\'erros\')">Abrir</button></div>';
-  lsL.forEach(function(li){var x=LS[li];if(!x)return;h+='<div class="row b'+x[3]+'"><div class="t"><b>📖 '+(x[1]=='A'?'Lei seca':'Jurisprudência')+' (10 min): '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="'+(S.ls[li]?'lsTog('+li+')':'estLer('+li+')')+'">'+(S.ls[li]?'✔ Lido':'▶ Ler')+'</button></div>'});
+  lsL.forEach(function(li){var x=LS[li];if(!x)return;h+='<div class="row b'+x[3]+'"><div class="t"><b>📖 '+(x[1]=='A'?'Lei seca (50 min)':'Jurisprudência (15 min)')+': '+e(x[2])+'</b><div class="mu">'+e(x[4])+'</div></div><button class="btn g" onclick="'+(S.ls[li]?'lsTog('+li+')':'estLer('+li+')')+'">'+(S.ls[li]?'✔ Lido':'▶ Ler')+'</button></div>'});
   h+='</div>'}
  return h};
 // ---- gráfico de questões
@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='13/12 16:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='14/12 15:33';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
