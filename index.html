@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='14/12 21:21';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='14/12 21:27';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4588,9 +4588,31 @@ revs=(function(b){return function(){var L=b();try{var have={};L.forEach(function
  Object.keys(G).forEach(function(k){var g=G[k],t0=g.a[0],o=S.tr[t0.id]||{};L.push({k:'T'+t0.id,tid:t0.id,due:g.due,n:3,stg:o.s||0,s:g.s.name,t:g.a.map(function(t){return t.n.replace(/\s+$/,'')}).join('; '),kind:'T',res:o.res||'',cs:o.cs||0,blk:g.a.length>1?g.bk:undefined,bm:g.a.map(function(t){return t.id})})})}catch(e){}return L}})(revs);
 try{if(rvSeedFit()){S.at=Date.now();save()}}catch(x){}
 
-// 14/12: "Estudei outros itens junto" mais visível no cronômetro
-(function(){try{var c=document.createElement('style');c.textContent='.xtr{margin:10px 0 4px!important;padding:10px 12px;border:2px solid var(--ac);border-radius:12px;background:var(--ac2)}.xtr>.mu:first-child{color:var(--tx)!important;font-weight:600;font-size:14px}.xtr .xtb{display:block;width:100%;margin-top:6px;padding:10px 12px;font-size:14px;font-weight:600;border-radius:10px;border:0;background:var(--ac);color:#fff;cursor:pointer}';document.head.appendChild(c)}catch(x){}})();
-xtRow=(function(b){return function(){return b().replace('<div class="mu" style="margin-bottom:4px">Também estudei nesta sessão','<div class="mu" style="margin-bottom:4px">📚 Estudou outros subitens junto? Marque aqui e todos ficam concluídos ao salvar').replace('<button type="button" class="btn g" style="padding:6px 10px;font-size:13px" onclick="xtAbrir()">+ Marcar outros itens</button>','<button type="button" class="xtb" onclick="xtAbrir()">+ Marcar outros subitens estudados</button>')}})(xtRow);
+// 14/12: "Estudados junto" no cronômetro — visual no padrão de chips de entrada (Material 3): rótulo, chips removíveis e botão contornado
+(function(){try{var c=document.createElement('style');c.textContent=
+'.xtr{margin:12px 0 2px;padding-top:12px;border-top:1px solid var(--bd)}'+
+'.xth{display:flex;align-items:baseline;justify-content:space-between;gap:8px}'+
+'.xtt{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap}.xts{font-size:12px;color:var(--mu,#6b7280)}'+
+'.xtcs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}'+
+'.xtch{display:inline-flex;align-items:center;gap:4px;height:30px;max-width:100%;padding:0 4px 0 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:12.5px;color:var(--tx)}'+
+'.xtch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}'+
+'.xtch button{width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:var(--mu,#6b7280);font-size:15px;line-height:1;cursor:pointer}.xtch button:hover{background:rgba(0,0,0,.06)}'+
+'.xtadd{display:inline-flex;align-items:center;gap:6px;height:30px;margin-top:8px;padding:0 12px;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);font-size:13px;font-weight:600;cursor:pointer}.xtadd:hover{background:var(--ac2)}'+
+'#xtov .trbx{padding:0;overflow:hidden;max-width:520px;width:100%}'+
+'.xtsh{padding:16px 18px 10px;border-bottom:1px solid var(--bd)}.xtsh h3{margin:0 0 4px;font-size:17px}.xtsh p{margin:0;font-size:13px;color:var(--mu,#6b7280)}'+
+'.xtls{max-height:58vh;overflow:auto;padding:4px 0}'+
+'.xtit{display:flex;gap:12px;align-items:center;padding:10px 18px;cursor:pointer;font-size:14px;line-height:1.35}.xtit:hover{background:var(--ac2)}'+
+'.xtit input{width:18px;height:18px;flex:none;accent-color:var(--ac)}.xtit.h{font-weight:600}.xtit .xtk{margin-left:auto;font-size:11px;color:var(--mu,#6b7280);font-weight:400}'+
+'.xtft{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--bd);background:var(--bg)}.xtft .lnk{margin-right:auto;border:0;background:none;color:var(--ac);font-size:13px;cursor:pointer;padding:0}';
+document.head.appendChild(c)}catch(x){}})();
+xtRow=function(){if(!TM.tid||TM.tid.charAt(0)=='L')return '';var X=(TM.xt||[]).filter(function(id){return !!findT(id)});
+ return '<div class="xtr"><div class="xth"><span class="xtt">Estudados junto</span><span class="xts">'+(X.length?X.length+(X.length>1?' selecionados':' selecionado')+' · tempo dividido por '+(X.length+1):'opcional')+'</span></div>'+
+ (X.length?'<div class="xtcs">'+X.map(function(id){var t=findT(id).t;return '<span class="xtch" title="'+e(t.n)+'"><span>'+e(t.n.slice(0,60))+'</span><button type="button" aria-label="Remover" onclick="xtTira(\''+id+'\')">×</button></span>'}).join('')+'</div>':'')+
+ '<button type="button" class="xtadd" onclick="xtAbrir()">＋ Adicionar subitens</button></div>'};
+xtAbrir=function(){if(!TM.tid||TM.tid.charAt(0)=='L')return;xtFecha();var L=xtList(),sel=TM.xt||[],d=document.createElement('div');d.id='xtov';d.className='trov';d.onclick=function(ev){if(ev.target===d)xtFecha()};
+ d.innerHTML='<div class="trbx"><div class="xtsh"><h3>Estudados junto</h3><p>Marque os subitens que você estudou nesta sessão. Ao salvar, ficam concluídos e o tempo é dividido entre eles.</p></div><div class="xtls">'+
+ (L.length?L.map(function(x){var t=x.t;return '<label class="xtit'+(x.h?' h':'')+'" style="padding-left:'+(18+Math.max(0,(t.lv||1)-2)*16)+'px"><input type="checkbox" class="xtc" value="'+t.id+'"'+(sel.indexOf(t.id)>=0?' checked':'')+'><span>'+e(t.n.slice(0,110))+'</span>'+(x.h?'<span class="xtk">título</span>':'')+'</label>'}).join(''):'<p class="mu" style="padding:14px 18px">Nenhum outro subitem pendente aqui.</p>')+
+ '</div><div class="xtft"><button class="lnk" onclick="XTA=XTA?0:1;xtGuarda();xtAbrir()">'+(XTA?'Só este assunto':'Ver toda a matéria')+'</button><button class="btn g" onclick="xtFecha()">Cancelar</button><button class="btn" onclick="xtGuarda();xtFecha();R()">Confirmar</button></div></div>';document.body.appendChild(d)};
 
 mig4();R();tmInit();cloud();
 </script>
