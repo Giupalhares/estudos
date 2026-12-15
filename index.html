@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='14/12 20:47';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='14/12 21:11';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4039,7 +4039,7 @@ trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);try{var I=trailInfo
  var thk=function(t){return tNum(t).split('.').filter(Boolean).slice(0,2).join('.')||('#'+t.id)};var first={};
  s.tp.forEach(function(t,i){var f=I[t.id]||{};if((f.inc||0)>0){var k=thk(t);if(first[k]==null)first[k]=i}});
  var keep=[],low=[],tt=today();L.forEach(function(x){if(x.k=='rea'){var tr=(S.tr||{})[x.t.id];if(tr&&tr.nx&&tr.nx>tt)return}if(x.k!='novo'&&x.k!='ponte'){keep.push(x);return}var f=I[x.t.id]||{},k=thk(x.t);if((f.inc||0)>0||(first[k]!=null&&pos[x.t.id]<first[k]))keep.push(x);else low.push(x)});
- var hasHigh=keep.some(function(x){return x.k=='novo'||x.k=='ponte'});return hasHigh?keep:keep.concat(low)}catch(e){return L}}})(trailOf);
+ var hasHigh=keep.some(function(x){return (x.k=='novo'||x.k=='ponte')&&!(typeof DUPR!='undefined'&&DUPR[x.t.id])&&!(sid=='pple'&&typeof LEGR!='undefined'&&LEGR[x.t.id])});return hasHigh?keep:keep.concat(low)}catch(e){return L}}})(trailOf);
 // fila sem atrasados: o que não foi estudado espera a próxima vez da disciplina (o parcial vem primeiro)
 atrCollect=function(){};
 atrPend=function(){return {}};
@@ -4533,7 +4533,7 @@ function lsDayPick(day,its,prevT,used,keep){var t=today(),A=[],J=[],seen={},
 curPlan=(function(b){return function(){var P=b();try{if(!P||!P.lsd||!P.it)return P;var t=today(),used={},since=addD(t,-7);
  var rec=S.logs.filter(function(l){return l.tid&&l.date<t&&l.date>=since&&(+l.min||0)>=10}).sort(function(a,c){return a.date<c.date?1:-1}).map(function(l){return l.tid});
  for(var d=0;d<P.lsd.length;d++){var day=addD(P.ini,d),its=P.it.filter(function(x){return x.d==day}),prev=P.it.filter(function(x){return x.d<day&&x.d>=addD(day,-3)}).map(function(x){return x.tid}).reverse().concat(rec);
-  var o=lsDayPick(day,its,prev,used,P.lsd[d]);if(!o.length){var f=(P.lsd[d]||[]).filter(function(i){return !used[i]&&LS[i]&&(!S.ls[i]||S.ls[i]==t)})[0];if(f!=null)o=[f]}
+  var o=lsDayPick(day,its,prev,used,P.lsd[d]);if(!o.length){var f=(P.lsd[d]||[]).filter(function(i){return !used[i]&&LS[i]&&(!S.ls[i]||S.ls[i]==t)})[0];if(f==null){var lp=lsPend().filter(function(x){return !used[x.i]})[0];if(lp)f=lp.i}if(f!=null)o=[f]}
   P.lsd[d]=o;o.forEach(function(i){used[i]=1})}
  P.ls=P.lsd.map(function(a){return a[0]});if(S.pl&&S.pl.ini==P.ini)S.pl.ls0=P.lsd[0].slice()}catch(x){}return P}})(curPlan);
 
@@ -4549,7 +4549,7 @@ trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L||!L.le
  if(!(sid=='lopc'&&typeof loPaused=='function'&&loPaused()))s.tp.forEach(function(t,i){if(have[t.id]||!leaf(s,i)||t.d||skpd(t.id)||(t.inc||0)<2)return;if(typeof DUPR!='undefined'&&DUPR[t.id])return;if(typeof LEGR!='undefined'&&LEGR[t.id])return;if(typeof radOn=='function'&&radOn(t.id))return;var g=G[asKey(sid,t)];if(!g||!g.st)return;L.push({t:t,k:ppOf(t.id)?'parc':'novo'})});
  L.forEach(function(x){if(x.k!='novo'&&x.k!='ponte'||(bp[x.t.id]&&bp[x.t.id].x)){head.push(x);return}var g=G[asKey(sid,x.t)];var leafIt=!BASEH||!BASEH[x.t.id];
   if(g&&g.st&&(!leafIt||(x.t.inc||0)>=2))pull.push(x);else rest.push(x)});
- if(!pull.length)return L;var ck='',cl='';Object.keys(G).forEach(function(k){var g=G[k];if(g.st&&g.last>=lim&&g.last>cl&&pull.some(function(x){return asKey(sid,x.t)==k})){cl=g.last;ck=k}});var rk=function(x){var k=asKey(sid,x.t),g=G[k];return k==ck?[0,g.last,0,g.pos]:[1,'',-g.inc,g.pos]};
+ var ck='',cl='';Object.keys(G).forEach(function(k){var g=G[k];if(g.st&&g.last>=lim&&g.last>cl&&pull.some(function(x){return asKey(sid,x.t)==k})){cl=g.last;ck=k}});var rk=function(x){var k=asKey(sid,x.t),g=G[k];return k==ck?[0,g.last,0,g.pos]:[1,'',-g.inc,g.pos]};
  var ord={};pull.forEach(function(x,i){ord[x.t.id]=i});
  pull.sort(function(a,c){var A=rk(a),C=rk(c);if(A[0]!=C[0])return A[0]-C[0];if(A[0]==0&&A[1]!=C[1])return A[1]<C[1]?1:-1;if(A[2]!=C[2])return A[2]-C[2];if(A[3]!=C[3])return A[3]-C[3];return ord[a.t.id]-ord[c.t.id]});
  var gi=function(x){var g=G[asKey(sid,x.t)];return g?g.inc:(x.t.inc||0)};var cur=pull.filter(function(x){return rk(x)[0]==0}),st=pull.filter(function(x){return rk(x)[0]==1});
@@ -4557,6 +4557,36 @@ trailOf=(function(b){return function(sid,ph){var L=b(sid,ph);if(AMG()||!L||!L.le
  var nHi=rest.filter(function(x){return gi(x)>=4&&(x.t.inc||0)>=2}).sort(function(a,c){return gp(a)-gp(c)||ro[a.t.id]-ro[c.t.id]});
  var oth=rest.filter(function(x){return !(gi(x)>=4&&(x.t.inc||0)>=2)});return head.concat(cur,st,nHi,oth.filter(function(x){return (x.t.inc||0)>=2}),oth.filter(function(x){return (x.t.inc||0)<2}))}catch(e){return L}}})(trailOf);
 try{PLC.k='';TRC.k=''}catch(x){}
+
+// ===== mod74 (14/12/2026): auditoria — nada perdido nem travado
+// 1) erros do caderno presos a um título (ex.: 3.8, 3.9.1.1) passam para o 1º subitem dele, e assim aparecem na revisão
+function fix1412er(){var ch=0;(S.er||[]).forEach(function(z){if(!z||!z.tid)return;var r=findT(z.tid);if(!r||leaf(r.s,r.i))return;var D=descIdx(r.s,r.i).filter(function(j){return leaf(r.s,j)}),j=D.filter(function(k){return r.s.tp[k].d})[0];if(j==null)j=D[0];if(j==null)return;z.tid=r.s.tp[j].id;z.u=Date.now();ch=1});return ch}
+// 2) questões do tema: subitens de baixa/sem incidência não seguram o tema (se o tema tem subitem de média ou mais)
+function qtCore(L){var hi=L.filter(function(t){return (t.inc||0)>=2});return hi.length?hi:L}
+qtLeaves=(function(b){return function(P){return qtCore(b(P))}})(qtLeaves);
+qtThemeScan=function(){var ch=0;S.qt=S.qt||{};S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(leaf(s,i)||(t.lv||1)<2||S.qt[t.id])return;var L=qtCore(descIdx(s,i).filter(function(j){return cntOK(s,j)}).map(function(j){return s.tp[j]}));if(L.length<2)return;
+ if(!L.every(function(x){return x.d}))return;var dm=L.reduce(function(m,x){return x.dt&&x.dt>m?x.dt:m},'');if(dm<'2026-12-13')return;S.qt[t.id]={d:addD(dm,1),n:5,u:Date.now()};ch=1})});return ch};
+qtThemeScan=(function(b){return function(){S.qt=S.qt||{};var before={};Object.keys(S.qt).forEach(function(k){before[k]=1});var ch=b();Object.keys(S.qt).forEach(function(k){if(before[k])return;var r=findT(k);if(!r)return;var i=r.s.tp.indexOf(r.t);var ids=descIdx(r.s,i).map(function(j){return r.s.tp[j].id});if(hasHist(ids)){S.qt[k].x=1;S.qt[k].hist=1}});return ch}})(qtThemeScan);
+// 3) revisões criadas automaticamente respeitam o limite do dia (6 com as demais) e, se passarem da data, vão para o próximo dia livre
+function rvSeedFit(){var ch=0,t=today(),cap=6,L=revs(),cnt={},seedB={};S.tr=S.tr||{};
+ var isSeed=function(id){var o=S.tr[id];return o&&o.seed&&o.nx&&!(o.n||0)&&!o.last};
+ L.forEach(function(x){if(x.kind!='T')return;var M=x.bm||[x.tid];if(M.some(isSeed))return;cnt[x.due]=(cnt[x.due]||0)+1});
+ var G={};Object.keys(S.tr).forEach(function(id){if(!isSeed(id))return;var B=(typeof BLKOF!='undefined'&&BLKOF[id])||id;(G[B]=G[B]||[]).push(id)});
+ Object.keys(G).sort(function(a,b){return S.tr[G[a][0]].nx<S.tr[G[b][0]].nx?-1:1}).forEach(function(B){var ids=G[B],d0=ids.map(function(id){return S.tr[id].nx}).sort()[0],d=d0<t?t:d0,k=0;
+  while(k<60&&((cnt[d]||0)>=cap||!(typeof isStudyDay!='function'||isStudyDay(d)))){d=addD(d,1);k++}cnt[d]=(cnt[d]||0)+1;ids.forEach(function(id){if(S.tr[id].nx!=d){S.tr[id].nx=d;S.tr[id].u=Date.now();ch=1}})});return ch}
+// 4) itens concluídos sem nenhum histórico e sem revisão (ex.: Adm 1.2.5.1 a 1.2.5.6) ganham a 1ª revisão
+function fix1412rv(){var ch=0,t=today();S.tr=S.tr||{};var L=revs(),have={};L.forEach(function(x){(x.bm||[x.tid]).forEach(function(id){have[id]=1})});
+ S.subs.forEach(function(s){if(s.id=='lopc')return;s.tp.forEach(function(x,i){if(!x.d||!leaf(s,i)||!cntOK(s,i)||have[x.id]||skpd(x.id))return;if(typeof DUPR!='undefined'&&DUPR[x.id])return;var o=S.tr[x.id];if(o&&(o.nx||(o.n||0)>0||o.last))return;
+  var others=blkIds(x.id).filter(function(y){return y!=x.id});if(others.some(function(y){return have[y]}))return;S.tr[x.id]=o=o||{s:0,n:0,lp:0,cs:0,h:''};var d=addD(x.dt||t,7);o.nx=d<addD(t,1)?addD(t,1):d;o.seed=1;o.u=Date.now();ch=1})});return ch}
+function fix1412(){S.u=S.u||{};var ch=0;if(!S.u._f1412){S.u._f1412=Date.now();ch|=fix1412er();ch|=fix1412rv();ch=1}return ch}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1412()}catch(x){}finally{S=s0}return n}})(inflate);
+setDone=(function(b){return function(){var r=b.apply(this,arguments);try{rvSeedFit()}catch(e){}return r}})(setDone);
+try{var _c=fix1412();try{_c|=rvSeedFit()}catch(e){}if(_c){S.at=Date.now();try{PLC.k=''}catch(e){}save()}}catch(x){}
+// 5) revisão semeada de item concluído antes de 13/12 (ex.: 1.2.5.x) também aparece na lista
+revs=(function(b){return function(){var L=b();try{var have={};L.forEach(function(x){(x.bm||[x.tid]).forEach(function(id){have[id]=1})});var G={};
+ S.subs.forEach(function(s){s.tp.forEach(function(t,i){if(!t.d||have[t.id]||!cntOK(s,i))return;var o=(S.tr||{})[t.id];if(!o||!o.nx||!o.seed)return;var bk=(typeof BLKOF!='undefined'&&BLKOF[t.id])||t.id,k=bk+'|'+o.nx;(G[k]=G[k]||{s:s,due:o.nx,bk:bk,a:[]}).a.push(t)})});
+ Object.keys(G).forEach(function(k){var g=G[k],t0=g.a[0],o=S.tr[t0.id]||{};L.push({k:'T'+t0.id,tid:t0.id,due:g.due,n:3,stg:o.s||0,s:g.s.name,t:g.a.map(function(t){return t.n.replace(/\s+$/,'')}).join('; '),kind:'T',res:o.res||'',cs:o.cs||0,blk:g.a.length>1?g.bk:undefined,bm:g.a.map(function(t){return t.id})})})}catch(e){}return L}})(revs);
+try{if(rvSeedFit()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
