@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='17/12 13:03';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='17/12 13:08';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4678,6 +4678,18 @@ trApply=(function(b){return function(tid,res){var o0=JSON.stringify((S.tr||{})[t
 
 // 17/12: a quantidade de questões da revisão (3 ou 5 pelo tamanho do bloco) vale também para revisões já abertas
 rvcGet=(function(b){return function(tid){var c=b(tid);try{if(c&&!c.ok){var n=rvNeed(tid);if(c.need!=n){c.need=n;c.q=(+c.ac||0)+(+c.er||0)>=n?1:0}}}catch(x){}return c}})(rvcGet);
+
+// 17/12: revisão de bloco não puxa subitem estudado há menos de 5 dias (ele faz a 1ª revisão na data dele, ~7 dias, junto com outros do bloco que vençam perto)
+revs=(function(b){return function(){var L=b();try{var out=[],add=[];L.forEach(function(x){if(x.kind!='T'||!x.bm||x.bm.length<2){out.push(x);return}
+  var fr=x.bm.filter(function(m){if(m==x.tid)return false;var r=findT(m),o=(S.tr||{})[m]||{};if(!r||!r.t.dt)return false;if((o.n||0)>0||o.last)return false;return r.t.dt>addD(x.due,-5)});
+  if(!fr.length){out.push(x);return}var y={};for(var k in x)y[k]=x[k];y.bm=x.bm.filter(function(m){return fr.indexOf(m)<0});out.push(y);
+  fr.forEach(function(m){var r=findT(m),o=(S.tr||{})[m]||{},d=o.nx&&o.nx>=addD(r.t.dt,5)?o.nx:addD(r.t.dt,7);if(d<today())d=today();add.push({m:m,d:d,B:BLKOF[m]||m,r:r})})});
+ add.forEach(function(a){var h=null;out.forEach(function(y){if(h||y.kind!='T')return;var yb=BLKOF[y.tid]||y.tid;if(yb!=a.B)return;var df=Math.abs((new Date(y.due)-new Date(a.d))/864e5);if(df<=3&&y.due>=addD(a.r.t.dt,5))h=y});
+  if(h){var ix=out.indexOf(h),z={};for(var k in h)z[k]=h[k];z.bm=(h.bm||[h.tid]).concat([a.m]);out[ix]=z}
+  else{var cnt=function(d){return out.filter(function(y){return y.kind=='T'&&y.due==d}).length};var k2=0;while(k2<4&&cnt(a.d)>=6){a.d=addD(a.d,1);k2++}var h2=out.filter(function(y){return y.kind=='T'&&y.due==a.d&&y.tid==(add.filter(function(q){return q.B==a.B&&q.d==a.d&&q.m!=a.m})[0]||{}).m})[0];if(h2){h2.bm.push(a.m);return}out.push({k:'T'+a.m,tid:a.m,due:a.d,n:3,stg:0,s:a.r.s.name,t:a.r.t.n,kind:'T',res:'',cs:0,blk:BLKOF[a.m],bm:[a.m]})}});
+ out.forEach(function(x){if(x.kind=='T')x.n=(x.bm||[x.tid]).length>=4?5:3});out.sort(function(a,c){return a.due<c.due?-1:a.due>c.due?1:0});return out}catch(e){return L}}})(revs);
+// título da revisão mostra só os subitens que entram nela
+rvQPend=(function(b){return function(){var L=b();try{var R={};revs().forEach(function(y){if(y.kind=='T')R[y.tid]=y});L.forEach(function(x){var y=R[x.tid],B=BLK[BLKOF[x.tid]];if(!y||!B||B.t.length<2)return;var M=(y.bm||[y.tid]).map(function(id){var r=findT(id);return r?tNum(r.t):''}).filter(Boolean).sort();x.ti=String(B.ti).replace(/^[0-9.]+[–-][0-9.]+\s*/,'')+' — '+M.join(', ')})}catch(e){}return L}})(rvQPend);
 
 mig4();R();tmInit();cloud();
 </script>
