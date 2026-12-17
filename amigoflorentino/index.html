@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='17/12 12:51';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='17/12 12:53';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4683,6 +4683,16 @@ function qtTitleProg(x){var n=0,last='';S.logs.forEach(function(l){if(x.ids[l.ti
  Object.keys(x.ids).forEach(function(id){var c=(S.qtc||{})[id];if(c&&c.L)c.L.forEach(function(e){if(e.d>=x.cd){n+=e.n;if(e.d>last)last=e.d}})});return {n:n,last:last}}
 qtPend=function(){var t=today(),o=[];qtTitles().forEach(function(x){var p=qtTitleProg(x);if(p.n>=x.n&&p.last!=t)return;o.push({tid:x.tid,s:x.s,t:x.t,d:x.cd,p:Math.min(p.n,x.n),n:x.n,done:p.n>=x.n})});return o.sort(function(a,c){return a.d<c.d?-1:1})};
 qtProg=(function(b){return function(tid,d){var x=qtTitles().filter(function(y){return y.tid==tid})[0];if(x)return qtTitleProg(x).n;return b(tid,d)}})(qtProg);
+
+// 17/12: revisões — (1) lembrar antes de responder; (2) 3 questões em bloco pequeno, 5 em bloco grande (4+ subitens); (3) acertou tudo com certeza → pula uma etapa
+function rvBlkSize(tid){try{var r=revs().filter(function(x){return x.tid==tid||(x.bm||[]).indexOf(tid)>=0})[0];return r?(r.bm||[r.tid]).length:1}catch(x){return 1}}
+function rvQn(tid){return rvBlkSize(tid)>=4?5:3}
+rvN=function(tid){return rvQn(tid)};rvNeed=function(tid){return rvQn(tid)};
+revs=(function(b){return function(){var L=b();L.forEach(function(x){if(x.kind=='T')x.n=(x.bm||[x.tid]).length>=4?5:3});return L}})(revs);
+rvqForm=(function(b){return function(tid){var h=b(tid);return h.replace('<b>Revisão com questões</b>','<b>Revisão com questões</b><div class="rvrc" style="margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--ac);background:var(--ac2);border-radius:8px;font-size:13px;line-height:1.45"><b>1º lembre, depois confira:</b> antes das questões, escreva de memória o esquema do bloco (3 a 5 min) e só então confira no seu resumo. Faça '+rvQn(tid)+' questões, começando pelos erros do caderno. Até 15 min no total.</div>')}})(rvqForm);
+var RVPERF=0;
+rvFromQ=(function(b){return function(tid,lg){RVPERF=lg&&(lg.ac||0)>0&&!(lg.er||0)&&!(lg.br||0)&&!(lg.dv||0)&&!(lg.ch||0)?1:0;try{return b.apply(this,arguments)}finally{RVPERF=0}}})(rvFromQ);
+trApply=(function(b){return function(tid,res){var o0=JSON.stringify((S.tr||{})[tid]||null),r=b.apply(this,arguments);try{if(RVPERF&&res=='ok'){var o=S.tr[tid],L=rvLad(tid);if(o&&JSON.stringify(o)!=o0&&o.last==today()&&o.res=='ok'&&(o.s||0)<L.length-1){o.s=(o.s||0)+1;o.nx=addD(today(),ladv(tid,o.s));o.pulo=1;o.u=Date.now()}}}catch(x){}return r}})(trApply);
 
 mig4();R();tmInit();cloud();
 </script>
