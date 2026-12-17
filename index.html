@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='14/12 21:27';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='17/12 12:20';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4613,6 +4613,16 @@ xtAbrir=function(){if(!TM.tid||TM.tid.charAt(0)=='L')return;xtFecha();var L=xtLi
  d.innerHTML='<div class="trbx"><div class="xtsh"><h3>Estudados junto</h3><p>Marque os subitens que você estudou nesta sessão. Ao salvar, ficam concluídos e o tempo é dividido entre eles.</p></div><div class="xtls">'+
  (L.length?L.map(function(x){var t=x.t;return '<label class="xtit'+(x.h?' h':'')+'" style="padding-left:'+(18+Math.max(0,(t.lv||1)-2)*16)+'px"><input type="checkbox" class="xtc" value="'+t.id+'"'+(sel.indexOf(t.id)>=0?' checked':'')+'><span>'+e(t.n.slice(0,110))+'</span>'+(x.h?'<span class="xtk">título</span>':'')+'</label>'}).join(''):'<p class="mu" style="padding:14px 18px">Nenhum outro subitem pendente aqui.</p>')+
  '</div><div class="xtft"><button class="lnk" onclick="XTA=XTA?0:1;xtGuarda();xtAbrir()">'+(XTA?'Só este assunto':'Ver toda a matéria')+'</button><button class="btn g" onclick="xtFecha()">Cancelar</button><button class="btn" onclick="xtGuarda();xtFecha();R()">Confirmar</button></div></div>';document.body.appendChild(d)};
+
+// 17/12: "Questões do tema" de um título (ex.: 3.7) só conta as questões feitas para o próprio tema, depois que ele ficou completo.
+// Questões de estudo e de revisão dos subitens não contam mais para a tarefa do tema.
+function qtStart(tid,d){var r=findT(tid);if(!r)return d;var L=descIdx(r.s,r.i).filter(function(j){return leaf(r.s,j)}).map(function(j){return r.s.tp[j]});try{L=qtCore(L)}catch(x){}var m=L.reduce(function(a,t){return t.dt&&t.dt>a?t.dt:a},'');var s=m?addD(m,1):d;return s>d?s:d}
+qtProg=(function(b){return function(tid,d){var r=findT(tid);if(!r||leaf(r.s,r.i))return b(tid,d);var st=qtStart(tid,d),n=0;
+ S.logs.forEach(function(l){if(l.tid==tid&&l.date>=st&&l.qk!='rev')n+=(l.ac||0)+(l.er||0)+(l.br||0)});(S.sim||[]).forEach(function(m){if(m.date>=st)(m.q||[]).forEach(function(x){if(x.tid==tid)n++})});try{n+=qtcN(tid,st)}catch(x){}return n}})(qtProg);
+// a tarefa do 3.7 passa a valer a partir do dia seguinte à conclusão do tema
+function fix1712(){S.u=S.u||{};if(S.u._f1712)return 0;S.u._f1712=Date.now();var ch=0;Object.keys(S.qt||{}).forEach(function(k){var q=S.qt[k],r=findT(k);if(!q||q.x||!r||leaf(r.s,r.i))return;var st=qtStart(k,q.d);if(st!=q.d){q.d=st;q.u=Date.now();ch=1}});return ch}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1712()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix1712()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
