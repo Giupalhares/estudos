@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='17/12 12:36';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='17/12 12:47';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4570,7 +4570,7 @@ qtThemeScan=(function(b){return function(){S.qt=S.qt||{};var before={};Object.ke
 // 3) revisões criadas automaticamente respeitam o limite do dia (6 com as demais) e, se passarem da data, vão para o próximo dia livre
 function rvSeedFit(){var ch=0,t=today(),cap=6,L=revs(),cnt={},seedB={};S.tr=S.tr||{};
  var isSeed=function(id){var o=S.tr[id];return o&&o.seed&&o.nx&&!(o.n||0)&&!o.last};
- L.forEach(function(x){if(x.kind!='T')return;var M=x.bm||[x.tid];if(M.some(isSeed))return;cnt[x.due]=(cnt[x.due]||0)+1});
+ L.forEach(function(x){if(x.kind!='T')return;if(isSeed(x.tid))return;cnt[x.due]=(cnt[x.due]||0)+1});
  var G={};Object.keys(S.tr).forEach(function(id){if(!isSeed(id))return;var B=(typeof BLKOF!='undefined'&&BLKOF[id])||id;(G[B]=G[B]||[]).push(id)});
  Object.keys(G).sort(function(a,b){return S.tr[G[a][0]].nx<S.tr[G[b][0]].nx?-1:1}).forEach(function(B){var ids=G[B],d0=ids.map(function(id){return S.tr[id].nx}).sort()[0],d=d0<t?t:d0,k=0;
   while(k<60&&((cnt[d]||0)>=cap||!(typeof isStudyDay!='function'||isStudyDay(d)))){d=addD(d,1);k++}cnt[d]=(cnt[d]||0)+1;ids.forEach(function(id){if(S.tr[id].nx!=d){S.tr[id].nx=d;S.tr[id].u=Date.now();ch=1}})});return ch}
@@ -4627,11 +4627,27 @@ try{if(fix1712()){S.at=Date.now();save()}}catch(x){}
 // 17/12: questões de REVISÃO nunca contam para "Questões do tema" (nem em subitens); tarefa de subitem some quando o tema acima tem tarefa própria
 qtProg=(function(b){return function(tid,d){var r=findT(tid);if(!r||!leaf(r.s,r.i))return b(tid,d);var n=0;
  S.logs.forEach(function(l){if(l.tid==tid&&l.date>=d&&l.qk!='rev')n+=(l.ac||0)+(l.er||0)+(l.br||0)});(S.sim||[]).forEach(function(m){if(m.date>=d)(m.q||[]).forEach(function(x){if(x.tid==tid)n++})});try{n+=qtcN(tid,d)}catch(x){}return n}})(qtProg);
-qtPend=(function(b){return function(){var L=b(),P={},seen={};L=L.slice().sort(function(a,c){return (a.p||0)!=(c.p||0)?(c.p||0)-(a.p||0):(a.d<c.d?1:-1)}).filter(function(x){if(seen[x.tid])return false;seen[x.tid]=1;return true}).sort(function(a,c){return a.d<c.d?-1:1});L.forEach(function(x){P[x.tid]=1});return L.filter(function(x){var r=findT(x.tid);if(!r)return true;var s=r.s,i=r.i,lv=s.tp[i].lv||1;for(var j=i-1;j>=0&&lv>1;j--){var t=s.tp[j];if((t.lv||1)<lv){if(P[t.id]&&!x.done)return false;lv=t.lv||1}}return true})}})(qtPend);
+qtPend=(function(b){return function(){var L=b(),P={},seen={};L=L.slice().sort(function(a,c){return (a.p||0)!=(c.p||0)?(c.p||0)-(a.p||0):(a.d<c.d?1:-1)}).filter(function(x){if(seen[x.tid])return false;seen[x.tid]=1;return true}).sort(function(a,c){return a.d<c.d?-1:1});L.forEach(function(x){P[x.tid]=1});return L.filter(function(x){var r=findT(x.tid);if(!r)return true;var s=r.s,i=r.i,lv=s.tp[i].lv||1;for(var j=i-1;j>=0&&lv>1;j--){var t=s.tp[j];if((t.lv||1)<lv){var qp=(S.qt||{})[t.id];return !(P[t.id]&&!x.done&&!(qp&&qp.d0))}}return true}).filter(function(x){var r=findT(x.tid),q=(S.qt||{})[x.tid];if(r&&!leaf(r.s,r.i)&&q&&q.x)return false;if(r&&!leaf(r.s,r.i)){try{x.d=qtStart(x.tid,x.d)}catch(e){}}return true}).sort(function(a,c){return a.d<c.d?-1:1})}})(qtPend);
 // as questões de Administrativo 1.1 lançadas em 17/12 eram revisão
 function fix1712b(){S.u=S.u||{};if(S.u._f1712b)return 0;S.u._f1712b=Date.now();var ch=0;S.logs.forEach(function(l){if(['ft6pt5g','ebj0hm9','ec24qcz'].indexOf(l.id)>=0&&l.qk!='rev'){l.qk='rev';l.u=Date.now();ch=1}});return ch}
 inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1712b()}catch(x){}finally{S=s0}return n}})(inflate);
 try{if(fix1712b()){S.at=Date.now();save()}}catch(x){}
+// tarefa de um título: conta as questões do tema (não revisão) do título e dos subitens feitas depois que o bloco ficou completo
+qtProg=(function(b){return function(tid,d){var r=findT(tid);if(!r||leaf(r.s,r.i))return b(tid,d);var st=qtStart(tid,d),ids={},q0=(S.qt||{})[tid];ids[tid]=1;if(!(q0&&q0.d0&&q0.d0<'2026-12-13'))descIdx(r.s,r.i).forEach(function(j){ids[r.s.tp[j].id]=1});var n=0;
+ S.logs.forEach(function(l){if(ids[l.tid]&&l.date>=st&&l.qk!='rev')n+=(l.ac||0)+(l.er||0)+(l.br||0)});(S.sim||[]).forEach(function(m){if(m.date>=st)(m.q||[]).forEach(function(x){if(ids[x.tid])n++})});try{n+=qtcN(tid,st)}catch(x){}return n}})(qtProg);
+// títulos com tarefa própria criada antes de 13/12 (só o 3.7: preâmbulo e princípios): a tarefa é só do conteúdo do título
+function fix1712c(){var q=(S.qt||{})['dcon-10'];if(q&&!q.d0){q.d0='2026-11-19';q.u=Date.now();return 1}return 0}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1712c()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix1712c())save()}catch(x){}
+// subitens diretos de um título com tarefa só do conteúdo próprio (3.7): continuam com a tarefa deles (ex.: 3.7.1)
+qtPend=(function(b){return function(){var L=b(),have={},t=today();L.forEach(function(x){have[x.tid]=1});Object.keys(S.qt||{}).forEach(function(k){var q=S.qt[k];if(!q||q.x||have[k]||!q.d||q.d>t)return;var r=findT(k);if(!r||!leaf(r.s,r.i))return;
+ var s=r.s,lv=r.t.lv||1,par=null;for(var j=r.i-1;j>=0;j--){if((s.tp[j].lv||1)<lv){par=s.tp[j];break}}var qp=par&&(S.qt||{})[par.id];if(!(qp&&qp.d0))return;var p=qtProg(k,q.d);if(p>=q.n)return;L.push({tid:k,s:s,t:r.t,d:q.d,p:p,n:q.n,done:false})});return L.sort(function(a,c){return a.d<c.d?-1:1})}})(qtPend);
+
+// 17/12: limite de revisões por dia também conta os blocos que misturam itens semeados e não semeados
+// Lei 12.830 (PP, marcada como estudada em 13/12) fica concluída também em Legislação 8.22, onde é estudada
+function fix1712d(){S.u=S.u||{};if(S.u._f1712d)return 0;S.u._f1712d=Date.now();var a=findT('pple-95'),t=findT('leg-21');if(a&&t&&a.t.d&&!t.t.d){t.t.d=true;t.t.dt=a.t.dt||'2026-12-13';S.u['leg-21']=Date.now();S.pp=S.pp||{};S.pp['leg-21']={ok:1,w:null,u:Date.now()};try{heads(t.s)}catch(x){}try{PLC.k='';TRC.k=''}catch(x){}return 1}return 0}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1712d()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix1712d()){try{rvSeedScan();rvSeedFit()}catch(e){}S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
