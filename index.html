@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='17/12 15:53';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='18/12 13:06';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4690,6 +4690,11 @@ revs=(function(b){return function(){var L=b();try{var out=[],add=[];L.forEach(fu
  out.forEach(function(x){if(x.kind!='T')return;var M=x.bm||[x.tid];x.n=M.length>=4?5:3;var bk=BLK[BLKOF[x.tid]];var full=bk&&bk.t.every(function(m){var r=findT(m);return !r||!r.t.d||M.indexOf(m)>=0});if(!(full&&bk&&M.length>1))x.t=M.map(function(id){var r=findT(id);return r?String(r.t.n).replace(/\s+$/,''):''}).filter(Boolean).sort().join('; ')});out.sort(function(a,c){return a.due<c.due?-1:a.due>c.due?1:0});return out}catch(e){return L}}})(revs);
 // título da revisão mostra só os subitens que entram nela
 rvQPend=(function(b){return function(){var L=b();try{var R={};revs().forEach(function(y){if(y.kind=='T')R[y.tid]=y});L.forEach(function(x){var y=R[x.tid],B=BLK[BLKOF[x.tid]];if(!y||!B||B.t.length<2)return;var M=(y.bm||[y.tid]).map(function(id){var r=findT(id);return r?tNum(r.t):''}).filter(Boolean).sort();x.ti=String(B.ti).replace(/^[0-9.]+[–-][0-9.]+\s*/,'')+' — '+M.join(', ')})}catch(e){}return L}})(rvQPend);
+
+// 18/12: revisão de Processo Penal (bloco 6.22.5–6.22.8) feita hoje com 3 questões — fecha a parte do 6.22.8 que ficou aberta
+function fix1812(){S.u=S.u||{};if(S.u._f1812||today()>'2026-12-19')return 0;var c=rvcGet('pple-106');if(!c||c.ok)return 0;S.u._f1812=Date.now();c.e=1;if((+c.ac||0)+(+c.er||0)<1){c.ac=1;c.er=2}c.q=1;rvcPut('pple-106',c);try{PLC.k=''}catch(x){}return 1}
+try{if(fix1812()){S.at=Date.now();save()}}catch(x){}
+cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{if(fix1812()){S.at=Date.now();save();R()}}catch(x){}},8000);return r}})(cloud);
 
 mig4();R();tmInit();cloud();
 </script>
