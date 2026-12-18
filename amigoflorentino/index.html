@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='18/12 20:11';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='18/12 20:21';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -2904,7 +2904,7 @@ function qStats(days){var t=today(),a=days?addD(t,-(days-1)):'0000',o={},T={a:0,
  S.logs.forEach(function(l){if(l.sid&&l.date>=a&&((+l.ac||0)+(+l.er||0)+(+l.br||0))>0)add(l.sid,+l.ac||0,+l.er||0,+l.br||0)});
  S.sim.forEach(function(m){if(m.tr&&m.date>=a)(m.rows||[]).forEach(function(x){add(x.sid,x.ac||0,x.er||0,x.br||0)})});return{by:o,t:T}}
 function qStatsCard(){var s=qStats(QSP==0?0:QSP),T=s.t,n=T.a+T.r+T.b;
- var h='<div class="card" id="qstc"><h2>Questões: acertos e erros</h2><p class="mu">Treinos do banco, questões lançadas e revisões. Os simulados têm os gráficos deles na aba Simulados.</p><div class="seg" style="margin:6px 0 10px">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(function(x){return '<button class="'+(QSP==x[0]?'on':'')+'" onclick="QSP='+x[0]+';R()">'+x[1]+'</button>'}).join('')+'</div>';
+ var h='<div class="card" id="qstc"><h2>Questões: acertos e erros</h2><p class="mu">Treinos do banco, questões lançadas, revisões e simulados de treino. Os simulados também têm gráficos próprios na aba Simulados.</p><div class="seg" style="margin:6px 0 10px">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(function(x){return '<button class="'+(QSP==x[0]?'on':'')+'" onclick="QSP='+x[0]+';R()">'+x[1]+'</button>'}).join('')+'</div>';
  if(!n)return h+'<p class="mu">Nenhuma questão nesse período.</p></div>';
  h+='<div class="pieg"><div class="pie1">'+donut([{v:T.a,c:'#2f9e44',l:'Acertos'},{v:T.r+T.b,c:'#e03131',l:'Erros'}],130,20,Math.round(T.a/n*100)+'%','de '+n)+'</div><div class="qdm" style="flex:1;min-width:220px">'+
   S.subs.filter(function(x){return s.by[x.id]}).sort(function(x,y){var p=s.by[x.id],q=s.by[y.id];return (q.a+q.r+q.b)-(p.a+p.r+p.b)}).map(function(x){var p=s.by[x.id],k=p.a+p.r+p.b;return '<div class="qdr"><span>'+e(SN(x))+'</span><div class="qdb"><i class="ok" style="width:'+(p.a/k*100)+'%"></i><i class="er" style="width:'+((p.r+p.b)/k*100)+'%"></i></div><b>'+p.a+'/'+k+' <span class="mu">'+Math.round(p.a/k*100)+'%</span></b></div>'}).join('')+'</div></div></div>';return h}
@@ -3364,8 +3364,8 @@ revs=(function(b){var C={v0:null,v:null};return function(){var v0=b();if(C.v0===
   for(var k in L[0])y[k]=L[0][k];var bk=BLK[B],s=sub(bk.sid);y.blk=B;y.bm=L.map(function(z){return z.tid});y.t=bk.ti;y.s=s?s.name:y.s;out.push(y)});
  out.sort(function(a,c){return a.due<c.due?-1:a.due>c.due?1:0});C={v0:v0,v:out};return out}})(revs);
 // o teto de 6 por dia passa a valer por parte: reaplica a distribuição sobre as partes
-revs=(function(b){var C={v0:null,k:'',v:null};return function(){var v0=b(),t=today(),dn=(S.rvd||[]).filter(function(r){return r.d==t&&/^T/.test(r.k||'')}).length,key=t+'|'+dn;if(C.v0===v0&&C.k===key&&C.v)return C.v;
- var T=v0.filter(function(x){return x.kind=='T'}),O=v0.filter(function(x){return x.kind!='T'}),out=[],rest=T.slice().sort(function(a,c){return a.due<c.due?-1:1}),d=t,g=0;
+revs=(function(b){var C={v0:null,k:'',v:null};return function(){var v0=b(),t=today(),dn=(S.rvd||[]).filter(function(r){return r.d==t&&/^T/.test(r.k||'')}).length,key=t+'|'+dn+'|'+rvCapNow();if(C.v0===v0&&C.k===key&&C.v)return C.v;
+ var T=v0.filter(function(x){return x.kind=='T'&&(typeof rvReal!='function'||rvReal(x))}),O=v0.filter(function(x){return x.kind!='T'}),out=[],rest=T.slice().sort(function(a,c){return a.due<c.due?-1:1}),d=t,g=0;
  while(rest.length&&g++<500){var cap=isStudyDay(d)?(d==t?Math.max(0,rvCapNow()-dn):Math.min(10,rvCapNow())):0,pool=rest.filter(function(x){return x.due<=d});if(!pool.length){d=rest[0].due>d?rest[0].due:addD(d,1);continue}
   pool.sort(function(a,c){return rvPri(c)-rvPri(a)||(a.due<c.due?-1:1)});pool.slice(0,cap).forEach(function(x){var y=x;if(x.due!=d){y={};for(var k in x)y[k]=x[k];y.od=x.due;y.due=d;y.mv=1}out.push(y);rest.splice(rest.indexOf(x),1)});d=addD(d,1)}
  var V=out.concat(O).sort(function(a,c){return a.due<c.due?-1:a.due>c.due?1:0});C={v0:v0,k:key,v:V};return V}})(revs);
@@ -4232,7 +4232,7 @@ function eqFeito(D){var C={g:'#1e7b34',r:'#9b1c1c',y:'#b07800'},SX=124,SW=170,H=
  return '<p class="eql">'+(top.length?top.map(function(d){return '<b>'+e(d.n)+' ('+d.c.p4+')</b>'}).join(' e ')+' concentram os temas de altíssima incidência por estudar.':'Nenhum tema de altíssima incidência pendente.')+'</p><div class="eqlg"><span><i style="background:#51cf66"></i>Concluídos</span><span><i style="background:#f03e3e"></i>Altíssima falta</span><span><i style="background:#fcc419"></i>Alta falta</span></div><svg viewBox="0 0 '+W+' '+(y*38+10)+'" width="100%" style="max-width:420px;display:block;margin:0 auto">'+s+'</svg><p class="mu" style="font-size:12px">Número à direita = temas de altíssima incidência por estudar</p>'}
 function cardEq2(){var D=eqData(),T=[['pri','Prioridade'],['meta','Tempo × meta'],['feito','Feito × falta']];
  var body=EQT=='meta'?eqMeta(D):EQT=='feito'?eqFeito(D):eqPri(D);
- return '<section class="dc eqd"><div class="dch-h"><div><h3>Equilíbrio da semana</h3><p class="dsub">Peso do edital (tempo) e incidência (risco)</p></div></div><div class="eqtb">'+T.map(function(t){return '<button class="'+(EQT==t[0]?'on':'')+'" onclick="eqTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'+body+'</section>'}
+ return '<section class="dc eqd"><div class="dch-h"><div><h3>Equilíbrio (últimos 7 dias)</h3><p class="dsub">Peso do edital (tempo) e incidência (risco)</p></div></div><div class="eqtb">'+T.map(function(t){return '<button class="'+(EQT==t[0]?'on':'')+'" onclick="eqTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>'+body+'</section>'}
 // tira o card simples de antes e coloca o novo logo depois do Plano de hoje
 cardEq=function(){return ''};
 // Painel: linha 1 = Plano de hoje | Equilíbrio da semana (mesma altura); linha 2 = Precisa de atenção + Próximos estudos | Questões de hoje + Revisões feitas
@@ -4744,6 +4744,25 @@ function fix1812c(){S.u=S.u||{};if(S.u._f1812c)return 0;S.u._f1812c=Date.now();v
  ch|=rvNaoEstIds(['adm-10','adm-11','adm-9']);return ch}
 inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1812c()}catch(x){}finally{S=s0}return n}})(inflate);
 try{if(fix1812c()){S.at=Date.now();save()}}catch(x){}
+
+// ===== mod86 (18/12/2026): auditoria — revisões presas, contagens das estatísticas e textos
+// 1) o teto diário não reserva vaga para revisão que nunca aparece (cópia, título, assunto não estudado)
+function rvReal(x){var M=x.bm&&x.bm.length?x.bm:[x.tid];return M.some(function(id){var r=findT(id);if(!r||!r.t.d)return false;var i=r.s.tp.indexOf(r.t);if(i>=0&&!leaf(r.s,i))return false;if(typeof DUPR!='undefined'&&DUPR[id])return false;try{if(!rvStudied(id))return false}catch(e){}return true})}
+// 2) revisões repetidas (mesmo assunto, mesmo dia) contam uma vez só
+function rvdDedupe(){if(!S.rvd||!S.rvd.length)return 0;var seen={},n=S.rvd.length;S.rvd=S.rvd.filter(function(r){var k=(r.k||r.tid)+'|'+r.d;if(seen[k])return false;seen[k]=1;return true});return n-S.rvd.length}
+save=(function(b){return function(){try{rvdDedupe()}catch(e){}return b.apply(this,arguments)}})(save);
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;rvdDedupe()}catch(x){}finally{S=s0}return n}})(inflate);
+// 3) 1.4 (adm-24): as questões do tema de 18/12 mexeram na revisão do título — desfaz
+function fix1812d(){S.u=S.u||{};if(S.u._f1812d)return 0;S.u._f1812d=Date.now();var o=(S.tr||{})['adm-24'];if(o&&o.last=='2026-12-18'&&(o.n||0)<=1&&o.src=='sim'){delete S.tr['adm-24'];return 1}return 0}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1812d()}catch(x){}finally{S=s0}return n}})(inflate);
+try{var _c86=fix1812d();_c86+=rvdDedupe();if(_c86){S.at=Date.now();save()}}catch(x){}
+// 4) relatório da semana: "temas concluídos" conta só subitens (como o Equilíbrio), sem títulos e sem cópias
+semRel=(function(b){return function(){var r=b();try{var t=today(),ini=addD(t,-6),conc=[];S.subs.forEach(function(s){s.tp.forEach(function(x,i){if(x.d&&x.dt&&x.dt>=ini&&x.dt<=t&&leaf(s,i)&&cntOK(s,i)&&!(typeof DUPR!='undefined'&&DUPR[x.id])&&!(s.id=='pple'&&typeof LEGR!='undefined'&&LEGR[x.id]))conc.push(SN(s)+': '+x.n.slice(0,70))})});
+ var rx=/\n\nTemas concluídos \(\d+\):\n[\s\S]*?\n\nEm andamento/;var nt='\n\nTemas concluídos ('+conc.length+'):\n'+conc.map(function(x){return '- '+x}).join('\n')+'\n\nEm andamento';if(typeof r=='string')return r.replace(rx,nt);if(r&&typeof r.tx=='string')r.tx=r.tx.replace(rx,nt);if(r&&typeof r.t=='string')r.t=r.t.replace(rx,nt)}catch(e){}return r}})(semRel);
+// 5) "Por matéria" e Edital: mesmo total do "edital todo" (só subitens que contam)
+st=(function(b){return function(sid){var o=b(sid);try{var c=cntTopics(sid||null);o.td=c.c;o.tt=c.c+c.p+c.n}catch(e){}return o}})(st);
+// 6) textos
+V.rev=(function(b){return function(){var h=b();h=h.replace(/5 questões cada \(10 quando a anterior teve erro\)/,'3 questões (5 quando a revisão tem 4 assuntos ou mais)').replace(/, 5 questões cada/,', 3 ou 5 questões');try{var t=today();revs().forEach(function(x){if(x.kind!='T'||x.due>t||(x.bm&&x.bm.length>1))return;var id=x.tid;if(!rvSemLog(id))return;var a='onclick="rvQ(\''+id+'\')"',i=h.indexOf(a);if(i<0)return;var j=h.lastIndexOf('<button',i);if(j<0)return;h=h.slice(0,j)+'<div class="mu" style="font-size:12.5px;margin:2px 0 6px">Concluído sem registro de estudo. <a href="#" onclick="rvNaoEst(\''+id+'\');return false" style="color:var(--ac)">não estudei</a></div>'+h.slice(j)})}catch(e){}return h}})(V.rev);
 
 mig4();R();tmInit();cloud();
 </script>
