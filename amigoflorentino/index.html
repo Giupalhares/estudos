@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='18/12 14:35';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='18/12 20:11';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4722,6 +4722,28 @@ try{if(fix1812b()){S.at=Date.now();save()}}catch(x){}
 // para não repetir: na revisão, subitem concluído sem nenhum registro de estudo mostra "não estudei" (volta a pendente e sai da revisão)
 function rvSemLog(id){return !S.logs.some(function(l){return l.tid==id})&&!(S.sim||[]).some(function(m){return (m.q||[]).some(function(q){return q.tid==id})})}
 function rvNaoEst(id){var r=findT(id);if(!r)return;if(rvNaoEstIds([id])){S.at=Date.now();save();R();toast('“'+String(r.t.n).slice(0,40)+'” voltou para pendente e saiu da revisão.')}}
+
+// 18/12: (1) questões lançadas como "questões do tema" não dão baixa em revisão; (2) tarefa do tema concluída hoje fica riscada até o fim do dia; (3) a tarefa do tema aparece no dia seguinte à conclusão do título
+var RVTEMA=null;
+rvSweep=(function(b){return function(n0,study){var T={};S.logs.slice(n0).forEach(function(l){if(l.tid&&l.qk=='tema'){var a=T[l.tid]||(T[l.tid]={ac:0,er:0,dv:0,ch:0});a.ac+=+l.ac||0;a.er+=+l.er||0;a.dv+=+l.dv||0;a.ch+=+l.ch||0}});RVTEMA=T;try{return b.apply(this,arguments)}finally{RVTEMA=null}}})(rvSweep);
+rvAdd=(function(b){return function(tid,ac,er,dv,ch,study){var t=RVTEMA&&RVTEMA[tid];if(t){ac=Math.max(0,ac-t.ac);er=Math.max(0,er-t.er);dv=Math.max(0,(dv||0)-t.dv);ch=Math.max(0,(ch||0)-t.ch);if(!ac&&!er&&!study)return}return b(tid,ac,er,dv,ch,study)}})(rvAdd);
+qtPend=(function(b){return function(){var t=today();return b().filter(function(x){return x.done||x.d<t})}})(qtPend);
+// tarefa concluída hoje: continua na lista, riscada
+(function(){var _qt=qtTitles;qtTitles=function(){var o=_qt(),have={},t=today();o.forEach(function(x){have[x.tid]=1});
+ S.subs.forEach(function(s){if(s.id=='lopc')return;s.tp.forEach(function(T,i){var k=asKey(s.id,T);if(tNum(T)!=k||have[T.id])return;var I=[i].concat(leaf(s,i)?[]:descIdx(s,i)),ids={};I.forEach(function(j){ids[s.tp[j].id]=1});
+  var L=I.filter(function(j){return leaf(s,j)&&cntOK(s,j)}).map(function(j){return s.tp[j]});try{L=qtCore(L)}catch(x){}if(!L.length||!L.every(function(x){return x.d}))return;var cd=L.reduce(function(a,x){return x.dt&&x.dt>a?x.dt:a},'');if(!cd)return;
+  var hasE=Object.keys(S.qt||{}).some(function(id){return ids[id]&&S.qt[id]&&!S.qt[id].x});if(!hasE)return;var x={s:s,t:T,tid:T.id,ids:ids,cd:cd,n:L.length>6?10:5},p=qtTitleProg(x);if(p.n>=x.n&&p.last==t)o.push(x)})});return o}})();
+// correções nos seus dados de 18/12
+function fix1812c(){S.u=S.u||{};if(S.u._f1812c)return 0;S.u._f1812c=Date.now();var ch=0;
+ var o=(S.tr||{})['adm-56'];if(o&&o.last=='2026-12-18'&&o.res=='dv'&&(o.n||0)==1){S.tr['adm-56']={s:0,n:0,lp:0,cs:0,h:'',nx:'2026-12-25',seed:1,u:Date.now()};ch=1}
+ var n0=S.logs.length;S.logs=S.logs.filter(function(l){return !(l.id=='5m3dq4y'||((l.tid=='adm-10'||l.tid=='adm-11')&&l.qk=='rev'))});if(S.logs.length!=n0)ch=1;
+ S.tomb=S.tomb||[];if(S.tomb.indexOf('5m3dq4y')<0)S.tomb.push('5m3dq4y');
+ if(S.rvd){var r0=S.rvd.length;S.rvd=S.rvd.filter(function(r){return !(r.tid=='adm-10'||r.tid=='adm-11')});if(S.rvd.length!=r0)ch=1}
+ if(S.rvc){['adm-10','adm-11'].forEach(function(k){if(S.rvc[k]){delete S.rvc[k];ch=1}})}
+ S.er=(S.er||[]).filter(function(e){return !(e.tid=='adm-10'||e.tid=='adm-11')});
+ ch|=rvNaoEstIds(['adm-10','adm-11','adm-9']);return ch}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix1812c()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix1812c()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
