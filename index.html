@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='18/12 20:21';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='20/12 14:45';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4745,6 +4745,10 @@ semRel=(function(b){return function(){var r=b();try{var t=today(),ini=addD(t,-6)
 st=(function(b){return function(sid){var o=b(sid);try{var c=cntTopics(sid||null);o.td=c.c;o.tt=c.c+c.p+c.n}catch(e){}return o}})(st);
 // 6) textos
 V.rev=(function(b){return function(){var h=b();h=h.replace(/5 questões cada \(10 quando a anterior teve erro\)/,'3 questões (5 quando a revisão tem 4 assuntos ou mais)').replace(/, 5 questões cada/,', 3 ou 5 questões');try{var t=today();revs().forEach(function(x){if(x.kind!='T'||x.due>t||(x.bm&&x.bm.length>1))return;var id=x.tid;if(!rvSemLog(id))return;var a='onclick="rvQ(\''+id+'\')"',i=h.indexOf(a);if(i<0)return;var j=h.lastIndexOf('<button',i);if(j<0)return;h=h.slice(0,j)+'<div class="mu" style="font-size:12.5px;margin:2px 0 6px">Concluído sem registro de estudo. <a href="#" onclick="rvNaoEst(\''+id+'\');return false" style="color:var(--ac)">não estudei</a></div>'+h.slice(j)})}catch(e){}return h}})(V.rev);
+
+// 20/12: "Reestudar" some depois que você reestuda o tema (sessão de estudo de 20 min ou mais depois da revisão com erros)
+reaFull=(function(b){return function(tid){if(!b(tid))return false;var o=(S.tr||{})[tid]||{};return !S.logs.some(function(l){return l.tid==tid&&l.qk!='rev'&&l.date>=(o.last||'')&&(+l.min||0)>=20&&!(l.date==o.last&&(+l.ac||0)+(+l.er||0)>0&&(+l.min||0)<20)})}})(reaFull);
+try{PLC.k='';TRC.k=''}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
