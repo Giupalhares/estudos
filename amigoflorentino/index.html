@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='20/12 14:45';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='22/12 02:50';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4767,6 +4767,12 @@ V.rev=(function(b){return function(){var h=b();h=h.replace(/5 questões cada \(1
 // 20/12: "Reestudar" some depois que você reestuda o tema (sessão de estudo de 20 min ou mais depois da revisão com erros)
 reaFull=(function(b){return function(tid){if(!b(tid))return false;var o=(S.tr||{})[tid]||{};return !S.logs.some(function(l){return l.tid==tid&&l.qk!='rev'&&l.date>=(o.last||'')&&(+l.min||0)>=20&&!(l.date==o.last&&(+l.ac||0)+(+l.er||0)>0&&(+l.min||0)<20)})}})(reaFull);
 try{PLC.k='';TRC.k=''}catch(x){}
+
+// 22/12: lei seca Lei 11.340/2006 lida sem o tempo lançado — lança 1h55 na data em que foi marcada como lida
+function fix2212(){S.u=S.u||{};if(S.u._f2212)return 0;var i=-1;LS.forEach(function(x,k){if(i<0&&/^Lei 11\.340\/2006 \(arts\. 5º a 7º/.test(x[2]))i=k});if(i<0||!S.ls||!S.ls[i])return 0;S.u._f2212=Date.now();
+ if(S.logs.some(function(l){return l.lsi==i}))return 0;var d=typeof S.ls[i]=='string'?S.ls[i]:today();S.logs.push({id:uid(),date:d,sid:LS[i][0],tid:'',min:115,ac:0,er:0,br:0,pg:0,au:0,pr:'',lsi:i,ts:'Lei seca',stp:'lei seca 115m',u:Date.now()});return 1}
+inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2212()}catch(x){}finally{S=s0}return n}})(inflate);
+try{if(fix2212()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
