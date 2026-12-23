@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='22/12 02:57';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 20:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4779,6 +4779,19 @@ function fix2212b(){S.u=S.u||{};if(S.u._f2212b)return 0;var l=S.logs.filter(func
 inflate=(function(b){return function(o){var n=b(o),s0=S;try{S=n;fix2212b()}catch(x){}finally{S=s0}return n}})(inflate);
 try{if(fix2212b()){S.at=Date.now();save()}}catch(x){}
 cloud=(function(b){return function(){var r=b.apply(this,arguments);setTimeout(function(){try{if(fix2212b()){S.at=Date.now();save();R()}}catch(x){}},8000);return r}})(cloud);
+
+// 23/12: cronômetro flutuante — reduzido vira uma pílula pequena no canto (não cobre a tela); aberto fica mais estreito e rola por dentro
+cronCard=(function(b){return function(fl){if(fl&&TM.mini){var s=TM.sid?sub(TM.sid):null,run=TM.run;
+ return '<div class="cwpill'+(run?' on':'')+'"><button class="cwpb" onclick="'+(run?'tmStop()':'tmStart()')+'" title="'+(run?'Pausar':'Continuar')+'">'+(run?'❚❚':'▶')+'</button><button class="cwpt" onclick="tmMini()" title="Abrir o cronômetro"><b id="tmf">'+hms(tmEl())+'</b><span>'+e(s?s.name.split(' ').slice(0,2).join(' '):'Cronômetro')+'</span></button><button class="cwpx" onclick="tmMini()" title="Abrir">⤢</button></div>'}return b(fl)}})(cronCard);
+(function(){try{var c=document.createElement('style');c.textContent=
+'#flt .cwpill{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:2px;height:40px;padding:0 4px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:0 6px 18px rgba(0,0,0,.18)}'+
+'#flt .cwpill.on{border-color:var(--ac)}#flt .cwpill button{border:0;background:transparent;cursor:pointer;color:var(--tx);font:inherit}'+
+'#flt .cwpb{width:32px;height:32px;border-radius:50%;background:var(--ac)!important;color:#fff!important;font-size:12px!important}'+
+'#flt .cwpt{display:flex;align-items:baseline;gap:8px;padding:0 6px}#flt .cwpt b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--ac)}#flt .cwpt span{font-size:12.5px;color:var(--mu,#6b7280);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'#flt .cwpx{width:28px;height:28px;border-radius:50%;font-size:14px}#flt .cwpx:hover,#flt .cwpt:hover{background:var(--ac2)}'+
+'#flt .cw.fl{width:300px;max-height:calc(100vh - 90px);overflow:auto}'+
+'body.hasflt.tmmini .wrap{padding-bottom:70px}';document.head.appendChild(c)}catch(x){}})();
+flt=(function(b){return function(){b();try{document.body.classList.toggle('tmmini',!!TM.mini)}catch(x){}}})(flt);
 
 mig4();R();tmInit();cloud();
 </script>
