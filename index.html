@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 21:24';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 21:25';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4810,6 +4810,29 @@ fgvCard=(function(b){return function(){var h=b();return h.replace('<div style="o
 try{cbO='fgv'}catch(x){}
 
 calCard=(function(b){return function(){return b().replace('acertou com certeza','acerto seguro').replace('acertou e tinha certeza</b> (não é o acerto geral)','acertou e tinha certeza</b> = “acerto seguro” (não é o acerto geral)')}})(calCard);
+
+// 23/12: "Questões por matéria e fonte" — FGV real (sites + banco), outras bancas, professores, IA, sem IA e tudo, juntos ou separados por filtro
+function qAgg(){var A={},add=function(sid,k,a,e){if(!sid)return;var s=A[sid]||(A[sid]={});var z=s[k]||(s[k]={a:0,e:0});z.a+=a;z.e+=e};
+ var ia=function(l){return /Gemini|ChatGPT|Claude|\bIA\b/i.test((l.org||'')+' '+(l.bc||''))};
+ S.logs.forEach(function(l){var a=+l.ac||0,e=+l.er||0;if(!a&&!e)return;var c='out';try{c=catL(l)}catch(x){}if(ia(l))c='ia';var k=c=='fgv'?'fs':c=='ia'?'ia':c=='prof'?'pr':'ob';add(l.sid,k,a,e)});
+ (S.sim||[]).forEach(function(m){if(m.q&&m.q.length){m.q.forEach(function(x){if(!SQL[x.r])return;var c='out';try{c=catQ(x.qid)}catch(e){}var k=c=='fgv'?(m.bank?'fb':'fs'):c=='ia'?'ia':c=='prof'?'pr':'ob';add(x.sid,k,x.r=='er'?0:1,x.r=='er'?1:0)})}
+  else (m.rows||[]).forEach(function(x){if(!x.ac&&!x.er)return;add(x.sid,/fgv/i.test(m.nome||'')?'fb':'ob',+x.ac||0,+x.er||0)})});return A}
+var QFS=[['fgv','FGV real',['fs','fb']],['fs','FGV sites (QC/TEC)',['fs']],['fb','FGV banco do app',['fb']],['ob','Outras bancas',['ob']],['pr','Professores',['pr']],['ia','IAs',['ia']],['sem','Sem IA',['fs','fb','ob','pr']],['tudo','Tudo',['fs','fb','ob','pr','ia']]];
+var QFSEL='fgv';
+function qSum(s,ks){var z={a:0,e:0};ks.forEach(function(k){var y=s&&s[k];if(y){z.a+=y.a;z.e+=y.e}});return z}
+fgvCard=function(){var A=qAgg(),ord=(typeof QORD!='undefined'?QORD:S.subs.map(function(s){return s.id})).filter(function(k){return A[k]}),F=QFS.filter(function(f){return f[0]==QFSEL})[0]||QFS[0];
+ var L=ord.map(function(k){var sb=sub(k),z=qSum(A[k],F[2]);return {n:sb?SN(sb):k,a:z.a,e:z.e}}).filter(function(d){return d.a+d.e});var T={a:0,e:0};L.forEach(function(d){T.a+=d.a;T.e+=d.e});if(T.a+T.e)L.push({n:'Total',a:T.a,e:T.e,tot:1});
+ var W=660,lw=150,rw=140,bw=W-lw-rw,rh=30,H=L.length*rh+34,x85=lw+bw*.85,col=function(p){return p<.6?'#e03131':p<.75?'#f08c00':p<.85?'#c99700':'#2f9e44'};
+ var g=L.map(function(d,i){var n=d.a+d.e,p=d.a/n,y=14+i*rh,w=Math.max(2,bw*p);return '<g><title>'+e(d.n)+': '+d.a+' acertos, '+d.e+' erros de '+n+' ('+Math.floor(p*100)+'%)</title><text x="'+(lw-8)+'" y="'+(y+15)+'" text-anchor="end" font-size="12.5" fill="var(--tx)"'+(d.tot?' font-weight="700"':'')+'>'+e(d.n)+'</text><rect x="'+lw+'" y="'+(y+4)+'" width="'+bw+'" height="16" rx="4" fill="var(--bd)" opacity=".45"/><rect x="'+lw+'" y="'+(y+4)+'" width="'+w+'" height="16" rx="4" fill="'+col(p)+'"/><text x="'+(lw+bw+8)+'" y="'+(y+16)+'" font-size="12.5" fill="var(--tx)"><tspan font-weight="700">'+Math.floor(p*100)+'%</tspan> <tspan fill="var(--mu,#6b7280)">'+d.a+'/'+n+(n<10?' · pouca':'')+'</tspan></text></g>'}).join('');
+ var tabs=QFS.map(function(f){return '<button class="'+(QFSEL==f[0]?'on':'')+'" onclick="QFSEL=\''+f[0]+'\';R()">'+f[1]+'</button>'}).join('');
+ var c=function(z){var n=z.a+z.e;return n?'<b>'+z.a+'</b> ✓ · '+z.e+' ✗ · '+n+' · <b>'+Math.floor(z.a/n*100)+'%</b>':'–'};
+ var COLS=[['fgv','FGV real'],['ob','Outras bancas'],['pr','Professores'],['ia','IA'],['sem','Sem IA'],['tudo','Tudo']].map(function(cn){return [cn[1],QFS.filter(function(f){return f[0]==cn[0]})[0][2]]});
+ var TT=COLS.map(function(){return {a:0,e:0}});
+ var rows=ord.map(function(k){var sb=sub(k);return '<tr><td>'+e(sb?SN(sb):k)+'</td>'+COLS.map(function(cc,i){var z=qSum(A[k],cc[1]);TT[i].a+=z.a;TT[i].e+=z.e;return '<td class="n">'+c(z)+'</td>'}).join('')+'</tr>'}).join('');
+ return '<div class="card tw" id="fgvc"><h2>Questões por matéria e fonte</h2><p class="mu">Escolha a fonte: FGV real (sites + banco do app), só os sites, só o banco, outras bancas, professores, IAs, sem IA ou tudo junto. Questões em branco não contam. A meta da prova (85%) vale para a FGV real.</p><div class="seg" style="margin:4px 0 10px;flex-wrap:wrap">'+tabs+'</div>'+
+  (L.length?'<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:720px;display:block" role="img" aria-label="Acerto por matéria">'+g+'<line x1="'+x85+'" x2="'+x85+'" y1="8" y2="'+(H-14)+'" stroke="var(--tx)" stroke-dasharray="4 3" stroke-width="1.2" opacity=".6"/><text x="'+x85+'" y="'+(H-2)+'" text-anchor="middle" font-size="11" fill="var(--mu,#6b7280)">meta 85%</text></svg>':'<p class="mu">Sem questões nesta fonte.</p>')+
+  '<p class="mu" style="font-size:12px;margin:4px 0 10px">Cores: vermelho abaixo de 60% · laranja 60–74% · amarelo 75–84% · verde 85% ou mais. “pouca” = menos de 10 questões.</p>'+
+  '<details><summary style="cursor:pointer;margin:4px 0">Ver todas as fontes por matéria (acertos ✓ · erros ✗ · total · %)</summary><div style="overflow-x:auto"><table><tr><th>Matéria</th>'+COLS.map(function(cc){return '<th>'+cc[0]+'</th>'}).join('')+'</tr>'+rows+'<tr style="font-weight:700"><td>Total</td>'+TT.map(function(z){return '<td class="n">'+c(z)+'</td>'}).join('')+'</tr></table></div></details></div>'};
 
 mig4();R();tmInit();cloud();
 </script>
