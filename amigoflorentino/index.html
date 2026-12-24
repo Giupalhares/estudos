@@ -1963,13 +1963,13 @@ sesDone=(function(b){return function(x){var r=findT(x.tid);if(!r)return false;if
 perfAll=function(days){var since=addD(today(),-(days-1)),by={};var add=function(sid,a,r,b,d){if(d<since)return;var o=by[sid]||(by[sid]={a:0,r:0,b:0});o.a+=a;o.r+=r;o.b+=b};S.logs.forEach(function(l){if(l.ac||l.er||l.br)add(l.sid,l.ac||0,l.er||0,l.br||0,l.date)});S.sim.forEach(function(m){m.rows.forEach(function(x){add(x.sid,x.ac,x.er,x.br,m.date)})});return by};
 // ---- calibração completa
 var cbO='all';
-function calAll(){var full={ok:{a:0,n:0},dv:{a:0,n:0},ch:{a:0,n:0}},comp={ok:0,dv:0,ch:0,er:0},hc=0,f=cbO,isBank=function(){return f=='all'||f=='bank'},isOut=function(o){if(f=='all')return true;if(f=='bank')return false;var ia=/ChatGPT|Claude|IA/i.test(o||'');return f=='ia'?ia:!ia};
+function calAll(){var full={ok:{a:0,n:0},dv:{a:0,n:0},ch:{a:0,n:0}},comp={ok:0,dv:0,ch:0,er:0},hc=0,f=cbO,isBank=function(){return f=='all'||f=='bank'||f=='fgv'},isOut=function(o,bc){if(f=='all')return true;if(f=='bank')return false;var ia=/ChatGPT|Claude|Gemini|IA/i.test((o||'')+' '+(bc||''));if(f=='fgv')return !ia&&/FGV/i.test(bc||'');return f=='ia'?ia:!ia};
  S.sim.forEach(function(m){if(!isBank())return;(m.q||[]).forEach(function(x){var c=m.bank?(x.c||'ok'):(x.r=='er'?null:x.r);if(m.bank&&x.c===undefined)return;var ok=x.r!='er';if(c){full[c].n++;if(ok)full[c].a++;else if(c=='ok')hc++}comp[ok?(m.bank?(x.c||'ok'):x.r):'er']++})});
- S.logs.forEach(function(l){if(l.src!='fora'||!isOut(l.org))return;var dv=l.dv||0,ch=l.ch||0;comp.ok+=Math.max(0,(l.ac||0)-dv-ch);comp.dv+=dv;comp.ch+=ch;comp.er+=(l.er||0)+(l.br||0)});return{full:full,comp:comp,hc:hc}}
+ S.logs.forEach(function(l){if(l.src!='fora'||!isOut(l.org,l.bc))return;var dv=l.dv||0,ch=l.ch||0;comp.ok+=Math.max(0,(l.ac||0)-dv-ch);comp.dv+=dv;comp.ch+=ch;comp.er+=(l.er||0)+(l.br||0)});return{full:full,comp:comp,hc:hc}}
 function calCard(){var C=calAll(),cp=C.comp,n=cp.ok+cp.dv+cp.ch+cp.er,CO={ok:'#2f9e44',dv:'#e8a317',ch:'#7b3fb3',er:'#e03131'};
- var h='<section class="dc"><div class="dch-h"><div><h3>Calibração: você sabe o que sabe?</h3><p class="dsub">Provas montadas, simulados marcados, questões de fora e revisões</p></div><div class="seg">'+[['all','Tudo'],['bank','Banco FGV'],['site','Sites'],['ia','IAs']].map(function(x){return '<button class="'+(cbO==x[0]?'on':'')+'" onclick="cbO=\''+x[0]+'\';R()">'+x[1]+'</button>'}).join('')+'</div></div>';
+ var h='<section class="dc"><div class="dch-h"><div><h3>Calibração: você sabe o que sabe?</h3><p class="dsub">Provas montadas, simulados marcados, questões de fora e revisões</p></div><div class="seg">'+[['all','Tudo'],['fgv','FGV real'],['site','Sites'],['ia','IAs'],['bank','Banco do app']].map(function(x){return '<button class="'+(cbO==x[0]?'on':'')+'" onclick="cbO=\''+x[0]+'\';R()">'+x[1]+'</button>'}).join('')+'</div></div>';
  if(!n)return h+'<p class="mu">Marque certeza, dúvida e chute nas questões para ver a sua calibração.</p></section>';
- var parts=['ok','dv','ch','er'].map(function(k){return{v:cp[k],c:CO[k],l:SQL[k]}});h+='<div class="pieg"><div class="pie1">'+donut(parts,160,24,Math.round(cp.ok/n*100)+'%','com certeza')+pieLeg(parts)+'</div><div>';
+ var parts=['ok','dv','ch','er'].map(function(k){return{v:cp[k],c:CO[k],l:SQL[k]}});h+='<div class="pieg"><div class="pie1">'+donut(parts,160,24,Math.round(cp.ok/n*100)+'%','acertou com certeza')+pieLeg(parts)+'</div><div>';
  var F=C.full,fn=F.ok.n+F.dv.n+F.ch.n;if(fn)h+='<h4 style="margin:4px 0 6px">Quanto você acerta em cada confiança</h4>'+towers(['ok','dv','ch'].map(function(k){var x=F[k],p=x.n?x.a/x.n:null;return{l:SQL[k],v:p,c:CO[k],top:p==null?'–':Math.round(p*100)+'%',tc:CO[k],sub:x.n+' q'}}),{max:1,gw:70,h:190})+'<p class="mu">'+(F.ok.n>=5&&F.ok.a/F.ok.n<.85?'Atenção: com certeza você ainda erra '+Math.round((1-F.ok.a/F.ok.n)*100)+'%. ':'')+(C.hc?C.hc+' erro(s) com certeza: revise primeiro.':'')+' Só provas e simulados marcados questão a questão entram nesta parte.</p>';
  return h+'</div></div></section>'}
 cardBank=(function(b){return function(){var h=b();return h.replace(/<section class="dc"><div class="dch-h"><div><h3>Calibração: você sabe o que sabe\?<\/h3>[\s\S]*?<\/section>/,calCard())}})(cardBank);
@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 20:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 21:16';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4792,6 +4792,10 @@ cronCard=(function(b){return function(fl){if(fl&&TM.mini){var s=TM.sid?sub(TM.si
 '#flt .cw.fl{width:300px;max-height:calc(100vh - 90px);overflow:auto}'+
 'body.hasflt.tmmini .wrap{padding-bottom:70px}';document.head.appendChild(c)}catch(x){}})();
 flt=(function(b){return function(){b();try{document.body.classList.toggle('tmmini',!!TM.mini)}catch(x){}}})(flt);
+
+// 23/12: Calibração — filtro "FGV real" (QConcursos/TEC com banca FGV + banco do app); "Banco FGV" passa a se chamar "Banco do app" (só as questões respondidas dentro do app); Gemini conta como IA; o número do centro é "acertou com certeza"
+try{if(typeof cbO!='undefined'&&cbO=='bank')cbO='fgv'}catch(x){}
+calCard=(function(b){return function(){var h=b();return h.replace('<p class="dsub">Provas montadas, simulados marcados, questões de fora e revisões</p>','<p class="dsub">O número do centro é a parte das suas respostas em que você <b>acertou e tinha certeza</b> (não é o acerto geral). Use “FGV real” para ver só QConcursos/TEC da FGV.</p>')}})(calCard);
 
 mig4();R();tmInit();cloud();
 </script>
