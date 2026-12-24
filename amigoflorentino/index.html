@@ -1964,8 +1964,8 @@ perfAll=function(days){var since=addD(today(),-(days-1)),by={};var add=function(
 // ---- calibração completa
 var cbO='all';
 function calAll(){var full={ok:{a:0,n:0},dv:{a:0,n:0},ch:{a:0,n:0}},comp={ok:0,dv:0,ch:0,er:0},hc=0,f=cbO,isBank=function(){return f=='all'||f=='bank'||f=='fgv'},isOut=function(o,bc){if(f=='all')return true;if(f=='bank')return false;var ia=/ChatGPT|Claude|Gemini|IA/i.test((o||'')+' '+(bc||''));if(f=='fgv')return !ia&&/FGV/i.test(bc||'');return f=='ia'?ia:!ia};
- S.sim.forEach(function(m){if(!isBank())return;(m.q||[]).forEach(function(x){var c=m.bank?(x.c||'ok'):(x.r=='er'?null:x.r);if(m.bank&&x.c===undefined)return;var ok=x.r!='er';if(c){full[c].n++;if(ok)full[c].a++;else if(c=='ok')hc++}comp[ok?(m.bank?(x.c||'ok'):x.r):'er']++})});
- S.logs.forEach(function(l){if(l.src!='fora'||!isOut(l.org,l.bc))return;var dv=l.dv||0,ch=l.ch||0;comp.ok+=Math.max(0,(l.ac||0)-dv-ch);comp.dv+=dv;comp.ch+=ch;comp.er+=(l.er||0)+(l.br||0)});return{full:full,comp:comp,hc:hc}}
+ S.sim.forEach(function(m){if(!isBank())return;(m.q||[]).forEach(function(x){if(f=='fgv'){try{if(!/fgv/i.test(catQ(x.qid)))return}catch(e){}}var c=m.bank?(x.c||'ok'):(x.r=='er'?null:x.r);if(m.bank&&x.c===undefined)return;var ok=x.r!='er';if(c){full[c].n++;if(ok)full[c].a++;else if(c=='ok')hc++}comp[ok?(m.bank?(x.c||'ok'):x.r):'er']++})});
+ S.logs.forEach(function(l){if(!((+l.ac||0)+(+l.er||0))||!isOut(l.org,l.bc))return;if(f=='fgv'){var _c='';try{_c=catL(l)}catch(e){}if(!/fgv/i.test(_c))return}var dv=l.dv||0,ch=l.ch||0;comp.ok+=Math.max(0,(l.ac||0)-dv-ch);comp.dv+=dv;comp.ch+=ch;comp.er+=(l.er||0)+(l.br||0)});return{full:full,comp:comp,hc:hc}}
 function calCard(){var C=calAll(),cp=C.comp,n=cp.ok+cp.dv+cp.ch+cp.er,CO={ok:'#2f9e44',dv:'#e8a317',ch:'#7b3fb3',er:'#e03131'};
  var h='<section class="dc"><div class="dch-h"><div><h3>Calibração: você sabe o que sabe?</h3><p class="dsub">Provas montadas, simulados marcados, questões de fora e revisões</p></div><div class="seg">'+[['all','Tudo'],['fgv','FGV real'],['site','Sites'],['ia','IAs'],['bank','Banco do app']].map(function(x){return '<button class="'+(cbO==x[0]?'on':'')+'" onclick="cbO=\''+x[0]+'\';R()">'+x[1]+'</button>'}).join('')+'</div></div>';
  if(!n)return h+'<p class="mu">Marque certeza, dúvida e chute nas questões para ver a sua calibração.</p></section>';
@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 21:20';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 21:24';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4808,6 +4808,26 @@ function fgvCard(){var A=fgvAgg(),T={site:{a:0,e:0},bank:{a:0,e:0},tot:{a:0,e:0}
  return '<div class="card tw" id="fgvc"><h2>Questões FGV real por matéria</h2><p class="mu">Soma das questões da FGV lançadas dos sites (QConcursos, TEC e outras fontes reais) com as do banco de questões do app. Sem IA. Questões em branco não contam. ✓ acertos · ✗ erros · total · % de acerto.</p><div style="overflow-x:auto"><table><tr><th>Matéria</th><th>Sites (QC/TEC)</th><th>Banco do app</th><th>Total FGV</th></tr>'+rows+
   '<tr style="font-weight:700"><td>Total</td><td class="n">'+c(T.site)+'</td><td class="n">'+c(T.bank)+'</td><td class="n">'+c(T.tot)+'</td></tr></table></div></div>'}
 (function(){['painel','qst'].forEach(function(v){if(!V[v])return;V[v]=(function(b){return function(){var h=b();try{var k='<div class="card tw"><h2>Placares por fonte</h2>',i=h.indexOf(k);if(i>=0)return h.slice(0,i)+fgvCard()+h.slice(i)}catch(x){}return h}})(V[v])})})();
+
+// 23/12: gráfico do acerto FGV real por matéria (total / sites / banco do app), com a meta de 85%; Calibração abre em "FGV real"
+var FGS='tot';
+function fgvChart(){var A=fgvAgg(),ord=(typeof QORD!='undefined'?QORD:S.subs.map(function(s){return s.id})),L=[],T={a:0,e:0};
+ ord.forEach(function(k){var s=A[k];if(!s)return;var z=FGS=='site'?s.site:FGS=='bank'?s.bank:{a:s.site.a+s.bank.a,e:s.site.e+s.bank.e};if(!(z.a+z.e))return;T.a+=z.a;T.e+=z.e;var sb=sub(k);L.push({n:sb?SN(sb):k,a:z.a,e:z.e})});
+ if(T.a+T.e)L.push({n:'Total',a:T.a,e:T.e,tot:1});
+ var W=660,lw=150,rw=140,bw=W-lw-rw,rh=30,H=L.length*rh+34,x85=lw+bw*.85,col=function(p){return p<.6?'#e03131':p<.75?'#f08c00':p<.85?'#c99700':'#2f9e44'};
+ var g=L.map(function(d,i){var n=d.a+d.e,p=d.a/n,y=14+i*rh,w=Math.max(2,bw*p);return '<g class="fgr"><title>'+e(d.n)+': '+d.a+' acertos, '+d.e+' erros de '+n+' ('+Math.floor(p*100)+'%)</title>'+
+  '<text x="'+(lw-8)+'" y="'+(y+15)+'" text-anchor="end" font-size="12.5" fill="var(--tx)"'+(d.tot?' font-weight="700"':'')+'>'+e(d.n)+'</text>'+
+  '<rect x="'+lw+'" y="'+(y+4)+'" width="'+bw+'" height="16" rx="4" fill="var(--bd)" opacity=".45"/>'+
+  '<rect x="'+lw+'" y="'+(y+4)+'" width="'+w+'" height="16" rx="4" fill="'+col(p)+'"/>'+
+  '<text x="'+(lw+bw+8)+'" y="'+(y+16)+'" font-size="12.5" fill="var(--tx)"><tspan font-weight="700">'+Math.floor(p*100)+'%</tspan> <tspan fill="var(--mu,#6b7280)">'+d.a+'/'+n+(n<10?' · pouca':'')+'</tspan></text></g>'}).join('');
+ var tabs=[['tot','Total FGV'],['site','Sites (QC/TEC)'],['bank','Banco do app']].map(function(t){return '<button class="'+(FGS==t[0]?'on':'')+'" onclick="FGS=\''+t[0]+'\';R()">'+t[1]+'</button>'}).join('');
+ return '<div class="seg" style="margin:4px 0 10px">'+tabs+'</div>'+(L.length?'<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:720px;display:block" role="img" aria-label="Acerto FGV por matéria">'+g+
+  '<line x1="'+x85+'" x2="'+x85+'" y1="8" y2="'+(H-14)+'" stroke="var(--tx)" stroke-dasharray="4 3" stroke-width="1.2" opacity=".6"/><text x="'+x85+'" y="'+(H-2)+'" text-anchor="middle" font-size="11" fill="var(--mu,#6b7280)">meta 85%</text></svg>'+
+  '<p class="mu" style="font-size:12px;margin:4px 0 10px">Cores: vermelho abaixo de 60% · laranja 60–74% · amarelo 75–84% · verde 85% ou mais. “pouca” = menos de 10 questões, ainda não é confiável.</p>':'<p class="mu">Sem questões FGV nesta fonte.</p>')}
+fgvCard=(function(b){return function(){var h=b();return h.replace('<div style="overflow-x:auto"><table>',fgvChart()+'<details><summary style="cursor:pointer;margin:4px 0">Ver os números por matéria</summary><div style="overflow-x:auto"><table>').replace('</table></div></div>','</table></div></details></div>')}})(fgvCard);
+try{cbO='fgv'}catch(x){}
+
+calCard=(function(b){return function(){return b().replace('acertou com certeza','acerto seguro').replace('acertou e tinha certeza</b> (não é o acerto geral)','acertou e tinha certeza</b> = “acerto seguro” (não é o acerto geral)')}})(calCard);
 
 mig4();R();tmInit();cloud();
 </script>
