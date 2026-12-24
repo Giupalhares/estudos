@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 21:16';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 21:20';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4778,6 +4778,18 @@ flt=(function(b){return function(){b();try{document.body.classList.toggle('tmmin
 // 23/12: Calibração — filtro "FGV real" (QConcursos/TEC com banca FGV + banco do app); "Banco FGV" passa a se chamar "Banco do app" (só as questões respondidas dentro do app); Gemini conta como IA; o número do centro é "acertou com certeza"
 try{if(typeof cbO!='undefined'&&cbO=='bank')cbO='fgv'}catch(x){}
 calCard=(function(b){return function(){var h=b();return h.replace('<p class="dsub">Provas montadas, simulados marcados, questões de fora e revisões</p>','<p class="dsub">O número do centro é a parte das suas respostas em que você <b>acertou e tinha certeza</b> (não é o acerto geral). Use “FGV real” para ver só QConcursos/TEC da FGV.</p>')}})(calCard);
+
+// 23/12: "Questões FGV real por matéria" — sites (QConcursos, TEC e outros lançamentos da FGV, sem IA) + banco do app, somados e conferidos por matéria
+function fgvAgg(){var A={},add=function(sid,k,ac,er){if(!sid)return;var s=A[sid]||(A[sid]={site:{a:0,e:0},bank:{a:0,e:0}});s[k].a+=ac;s[k].e+=er};
+ S.logs.forEach(function(l){var n=(+l.ac||0)+(+l.er||0);if(!n)return;var c='';try{c=catL(l)}catch(e){}if(!/fgv/i.test(c))return;if(/Gemini|ChatGPT|Claude|\bIA\b/i.test((l.org||'')+' '+(l.bc||'')))return;add(l.sid,'site',+l.ac||0,+l.er||0)});
+ (S.sim||[]).forEach(function(m){if(m.q&&m.q.length){m.q.forEach(function(x){if(!SQL[x.r])return;var c='';try{c=catQ(x.qid)}catch(e){}if(!/fgv/i.test(c))return;add(x.sid,m.bank?'bank':'site',x.r=='er'?0:1,x.r=='er'?1:0)})}else if(/fgv/i.test(m.nome||''))(m.rows||[]).forEach(function(x){add(x.sid,'bank',+x.ac||0,+x.er||0)})});return A}
+function fgvCard(){var A=fgvAgg(),T={site:{a:0,e:0},bank:{a:0,e:0},tot:{a:0,e:0}},ord=(typeof QORD!='undefined'?QORD:S.subs.map(function(s){return s.id}));
+ var c=function(z){var n=z.a+z.e;return n?'<b>'+z.a+'</b> ✓ · '+z.e+' ✗ · '+n+' · <b>'+Math.round(z.a/n*100)+'%</b>':'–'};
+ var rows=ord.filter(function(k){return A[k]}).map(function(k){var s=A[k],t={a:s.site.a+s.bank.a,e:s.site.e+s.bank.e};['site','bank'].forEach(function(q){T[q].a+=s[q].a;T[q].e+=s[q].e});T.tot.a+=t.a;T.tot.e+=t.e;var sb=sub(k);
+  return '<tr><td>'+e(sb?SN(sb):k)+'</td><td class="n">'+c(s.site)+'</td><td class="n">'+c(s.bank)+'</td><td class="n" style="font-weight:600">'+c(t)+'</td></tr>'}).join('');
+ return '<div class="card tw" id="fgvc"><h2>Questões FGV real por matéria</h2><p class="mu">Soma das questões da FGV lançadas dos sites (QConcursos, TEC e outras fontes reais) com as do banco de questões do app. Sem IA. Questões em branco não contam. ✓ acertos · ✗ erros · total · % de acerto.</p><div style="overflow-x:auto"><table><tr><th>Matéria</th><th>Sites (QC/TEC)</th><th>Banco do app</th><th>Total FGV</th></tr>'+rows+
+  '<tr style="font-weight:700"><td>Total</td><td class="n">'+c(T.site)+'</td><td class="n">'+c(T.bank)+'</td><td class="n">'+c(T.tot)+'</td></tr></table></div></div>'}
+(function(){['painel','qst'].forEach(function(v){if(!V[v])return;V[v]=(function(b){return function(){var h=b();try{var k='<div class="card tw"><h2>Placares por fonte</h2>',i=h.indexOf(k);if(i>=0)return h.slice(0,i)+fgvCard()+h.slice(i)}catch(x){}return h}})(V[v])})})();
 
 mig4();R();tmInit();cloud();
 </script>
