@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 21:25';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='23/12 21:30';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4833,6 +4833,20 @@ fgvCard=function(){var A=qAgg(),ord=(typeof QORD!='undefined'?QORD:S.subs.map(fu
   (L.length?'<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:720px;display:block" role="img" aria-label="Acerto por matéria">'+g+'<line x1="'+x85+'" x2="'+x85+'" y1="8" y2="'+(H-14)+'" stroke="var(--tx)" stroke-dasharray="4 3" stroke-width="1.2" opacity=".6"/><text x="'+x85+'" y="'+(H-2)+'" text-anchor="middle" font-size="11" fill="var(--mu,#6b7280)">meta 85%</text></svg>':'<p class="mu">Sem questões nesta fonte.</p>')+
   '<p class="mu" style="font-size:12px;margin:4px 0 10px">Cores: vermelho abaixo de 60% · laranja 60–74% · amarelo 75–84% · verde 85% ou mais. “pouca” = menos de 10 questões.</p>'+
   '<details><summary style="cursor:pointer;margin:4px 0">Ver todas as fontes por matéria (acertos ✓ · erros ✗ · total · %)</summary><div style="overflow-x:auto"><table><tr><th>Matéria</th>'+COLS.map(function(cc){return '<th>'+cc[0]+'</th>'}).join('')+'</tr>'+rows+'<tr style="font-weight:700"><td>Total</td>'+TT.map(function(z){return '<td class="n">'+c(z)+'</td>'}).join('')+'</tr></table></div></details></div>'};
+
+// 23/12: filtro de cargo no card "Questões por matéria e fonte": Todos os cargos | Só Delegado
+var QCG='all',QDELX={'26':1,MG:1,PI:1,SC:1,AM:1,RN:1};
+function qIsDelL(l){return /delegad/i.test((l.cg||'')+' '+(l.ano||''))}
+function qHasCgL(l){return !!(l.cg||/delegad|juiz|promotor|defensor|procurador|analista|t[ée]cnico|agente|escriv|investigador|perito|auditor/i.test(l.ano||''))}
+var _qAgg0=qAgg;
+qAgg=function(){if(QCG!='del')return _qAgg0();var A={},nc=0,add=function(sid,k,a,e){if(!sid)return;var s=A[sid]||(A[sid]={});var z=s[k]||(s[k]={a:0,e:0});z.a+=a;z.e+=e};
+ var ia=function(l){return /Gemini|ChatGPT|Claude|\bIA\b/i.test((l.org||'')+' '+(l.bc||''))};
+ S.logs.forEach(function(l){var a=+l.ac||0,e=+l.er||0;if(!a&&!e)return;if(!qIsDelL(l)){if(!qHasCgL(l))nc+=a+e;return}var c='out';try{c=catL(l)}catch(x){}if(ia(l))c='ia';var k=c=='fgv'?'fs':c=='ia'?'ia':c=='prof'?'pr':'ob';add(l.sid,k,a,e)});
+ (S.sim||[]).forEach(function(m){(m.q||[]).forEach(function(x){if(!SQL[x.r])return;var p=String(x.qid||'').split('-')[0];if(!QDELX[p])return;add(x.sid,m.bank?'fb':'fs',x.r=='er'?0:1,x.r=='er'?1:0)})});A._nc=nc;return A};
+fgvCard=(function(b){return function(){var h=b(),nc=0;if(QCG=='del'){try{nc=qAgg()._nc||0}catch(e){}}
+ var seg='<div class="seg" style="margin:4px 0 6px">'+[['all','Todos os cargos'],['del','Só Delegado']].map(function(c){return '<button class="'+(QCG==c[0]?'on':'')+'" onclick="QCG=\''+c[0]+'\';R()">'+c[1]+'</button>'}).join('')+'</div>'+
+  (QCG=='del'?'<p class="mu" style="font-size:12px;margin:0 0 6px">Só Delegado: questões lançadas com o cargo Delegado (campo “Cargo”) e as provas de Delegado do banco do app (PC-MG, PI, SC, AM, RN e a prova 2026). '+(nc?'<b>'+nc+' questões lançadas sem cargo informado ficam de fora</b>; preencha o cargo ao lançar.':'')+'</p>':'');
+ return h.replace('<div class="seg" style="margin:4px 0 10px;flex-wrap:wrap">',seg+'<div class="seg" style="margin:4px 0 10px;flex-wrap:wrap">')}})(fgvCard);
 
 mig4();R();tmInit();cloud();
 </script>
