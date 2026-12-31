@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='31/12 07:35';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='31/12 13:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4870,6 +4870,22 @@ fgvCard=(function(b){return function(){var h=b(),nc=0;if(QCG=='del'){try{nc=qAgg
 function amgClean(){if(!AMG())return 0;S.u=S.u||{};if(S.u._amgClean)return 0;var K=['xuhp6tf2','dlgddju2'],own=S.logs.filter(function(l){return K.indexOf(l.id)<0}),done=0;S.subs.forEach(function(s){s.tp.forEach(function(t){if(t.d)done++})});
  S.u._amgClean=Date.now();if(own.length||done)return 0;S.logs=[];S.rvd=[];S.tomb=[];S.rad={};S.rvc={};S.tr={};S.qt={};S.qtc={};Object.keys(S.pp||{}).forEach(function(k){var p=S.pp[k];if(p&&!p.ok&&!p.w)delete S.pp[k]});S.fwh={};try{PLC.k='';TRC.k=''}catch(x){}return 1}
 try{if(amgClean()){S.at=Date.now();save()}}catch(x){}
+
+// 31/12: preferências que se perdiam ao sincronizar com outro aparelho — meta de acerto (85%), "Só FGV", "Com/Sem IA" e filtros dos gráficos passam a ir junto com os dados
+metaPct=function(){return (S.qmeta||85)/100};
+qmetaSet=(function(b){return function(v){b(v);S.u=S.u||{};S.u._qmeta=Date.now();save()}})(qmetaSet);
+function pfSave(){try{S.pf={qfgv:QFGV,qia:QIA,cbO:(typeof cbO!='undefined'?cbO:'fgv'),qfs:(typeof QFSEL!='undefined'?QFSEL:'fgv'),qcg:(typeof QCG!='undefined'?QCG:'all'),u:Date.now()};S.at=Date.now();save()}catch(x){}}
+function pfApply(){var p=S.pf;if(!p)return;try{if(p.qfgv!=null){QFGV=p.qfgv?1:0;localStorage.setItem('qfgv',QFGV?'1':'0')}if(p.qia){QIA=p.qia;localStorage.setItem('ce.qia',QIA)}if(p.cbO)cbO=p.cbO;if(p.qfs)QFSEL=p.qfs;if(p.qcg)QCG=p.qcg}catch(x){}}
+qfgvSet=(function(b){return function(on){b(on);pfSave()}})(qfgvSet);
+qiaSet=(function(b){return function(v){b(v);pfSave()}})(qiaSet);
+merge=(function(b){return function(a,c){var r=b(a,c);try{var pa=a.pf,pc=c.pf;r.pf=!pa?pc:!pc?pa:((pa.u||0)>=(pc.u||0)?pa:pc);if(!r.pf)delete r.pf;
+ var qa=+a.qmeta||0,qc=+c.qmeta||0,ua=((a.u||{})._qmeta||0),uc=((c.u||{})._qmeta||0);r.qmeta=qa&&qc?(ua>=uc?qa:qc):(qa||qc||r.qmeta)}catch(x){}return r}})(merge);
+// botões dos gráficos também guardam a escolha
+(function(){var _R=R;R=function(){try{var k=[QFGV,QIA,typeof cbO!='undefined'?cbO:'',typeof QFSEL!='undefined'?QFSEL:'',typeof QCG!='undefined'?QCG:''].join('|'),p=S.pf||{},k0=[p.qfgv,p.qia,p.cbO,p.qfs,p.qcg].join('|');if(S.pf&&k!=k0)pfSave();else if(!S.pf&&window._pfReady)pfSave()}catch(x){}return _R.apply(this,arguments)}})();
+// ao abrir: usa as preferências guardadas nos dados (ou as deste aparelho, se ainda não houver); a meta volta para 85% se ficou zerada
+(function(){try{if(S.pf)pfApply();else{try{cbO='fgv'}catch(x){}}if(!(+S.qmeta)){S.qmeta=85;S.u=S.u||{};S.u._qmeta=1}window._pfReady=1}catch(x){}})();
+slim=(function(b){return function(){var r=b();try{if(S.pf)r.pf=S.pf}catch(x){}return r}})(slim);
+inflate=(function(b){return function(o){var n=b(o);try{if(o&&o.pf&&n&&!n.pf)n.pf=o.pf}catch(x){}try{if(n&&n.pf){var s0=S;S=n;pfApply();S=s0}}catch(x){}return n}})(inflate);
 
 mig4();R();tmInit();cloud();
 </script>
