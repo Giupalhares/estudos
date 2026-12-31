@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='23/12 21:30';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='31/12 07:35';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4847,6 +4847,11 @@ fgvCard=(function(b){return function(){var h=b(),nc=0;if(QCG=='del'){try{nc=qAgg
  var seg='<div class="seg" style="margin:4px 0 6px">'+[['all','Todos os cargos'],['del','Só Delegado']].map(function(c){return '<button class="'+(QCG==c[0]?'on':'')+'" onclick="QCG=\''+c[0]+'\';R()">'+c[1]+'</button>'}).join('')+'</div>'+
   (QCG=='del'?'<p class="mu" style="font-size:12px;margin:0 0 6px">Só Delegado: questões lançadas com o cargo Delegado (campo “Cargo”) e as provas de Delegado do banco do app (PC-MG, PI, SC, AM, RN e a prova 2026). '+(nc?'<b>'+nc+' questões lançadas sem cargo informado ficam de fora</b>; preencha o cargo ao lançar.':'')+'</p>':'');
  return h.replace('<div class="seg" style="margin:4px 0 10px;flex-wrap:wrap">',seg+'<div class="seg" style="margin:4px 0 10px;flex-wrap:wrap">')}})(fgvCard);
+
+// 31/12: versão de amigo começa limpa — apaga o que correções antigas (feitas para os dados do dono) deixaram num app novo
+function amgClean(){if(!AMG())return 0;S.u=S.u||{};if(S.u._amgClean)return 0;var K=['xuhp6tf2','dlgddju2'],own=S.logs.filter(function(l){return K.indexOf(l.id)<0}),done=0;S.subs.forEach(function(s){s.tp.forEach(function(t){if(t.d)done++})});
+ S.u._amgClean=Date.now();if(own.length||done)return 0;S.logs=[];S.rvd=[];S.tomb=[];S.rad={};S.rvc={};S.tr={};S.qt={};S.qtc={};Object.keys(S.pp||{}).forEach(function(k){var p=S.pp[k];if(p&&!p.ok&&!p.w)delete S.pp[k]});S.fwh={};try{PLC.k='';TRC.k=''}catch(x){}return 1}
+try{if(amgClean()){S.at=Date.now();save()}}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
