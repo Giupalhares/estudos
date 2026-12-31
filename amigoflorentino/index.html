@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='31/12 13:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='31/12 14:05';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4886,6 +4886,11 @@ merge=(function(b){return function(a,c){var r=b(a,c);try{var pa=a.pf,pc=c.pf;r.p
 (function(){try{if(S.pf)pfApply();else{try{cbO='fgv'}catch(x){}}if(!(+S.qmeta)){S.qmeta=85;S.u=S.u||{};S.u._qmeta=1}window._pfReady=1}catch(x){}})();
 slim=(function(b){return function(){var r=b();try{if(S.pf)r.pf=S.pf}catch(x){}return r}})(slim);
 inflate=(function(b){return function(o){var n=b(o);try{if(o&&o.pf&&n&&!n.pf)n.pf=o.pf}catch(x){}try{if(n&&n.pf){var s0=S;S=n;pfApply();S=s0}}catch(x){}return n}})(inflate);
+
+// 31/12: simulado de 03/01 sai; o primeiro passa para 03/02/2027 e depois a cada 3 semanas (24/02, 17/03…)
+SIM0='2027-02-03';
+simDays=function(start,ph){var o=[];for(var i=0;i<7;i++){var d=addD(start,i),n=Math.round((new Date(d+'T12:00:00')-new Date(SIM0+'T12:00:00'))/864e5);if(n>=0&&n%21==0&&!(S.simSkip&&S.simSkip[d]&&S.simSkip[d].x))o.push(d)}return o};
+try{PLC.k=''}catch(x){}
 
 mig4();R();tmInit();cloud();
 </script>
