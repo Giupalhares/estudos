@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='31/12 14:15';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='31/12 14:23';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4906,6 +4906,36 @@ reaFull=(function(b){return function(tid){var L=S.logs;try{S.logs=L.filter(funct
 V.reg=(function(b){return function(){var h=b();return h.replace('<div><label>Minutos (opcional)</label><input id="qfm" type="number" min="0" inputmode="numeric" value="0"></div>','<div><label>Minutos (opcional)</label><input id="qfm" type="number" min="0" inputmode="numeric" value="0"></div><div><label>Leitura dos fundamentos (min)</label><input id="qff" type="number" min="0" inputmode="numeric" value="0" title="Tempo lendo artigos, súmulas e comentários. Se ficar 0, o app separa sozinho o que passar de 3 min por questão."></div>')}})(V.reg);
 qfSave=(function(b){return function(){var el=document.getElementById('qff'),fm=el?Math.max(0,parseInt(el.value)||0):0,n0=S.logs.length,r=b.apply(this,arguments);try{if(fm&&S.logs.length>n0){var l=S.logs.filter(function(x){return x.src=='fora'&&x.ts=='Questões'}).slice(-1)[0];if(l&&!l.fz){l.fz=1;S.logs.push({id:l.id+'f',date:l.date,sid:l.sid,tid:l.tid||'',min:fm,ac:0,er:0,br:0,pg:0,au:0,pr:'Fundamentação das questões (artigos, súmulas e comentários)',ts:'Teoria',fdm:1,fzp:l.id,u:Date.now()});save();R()}}}catch(x){}return r}})(qfSave);
 try{if(fzAll()){S.at=Date.now();save()}}catch(x){}
+
+// 31/12: Cronômetro de questões — só mede (não lança nada): ▶ iniciar, ✓ a cada questão, "Terminei as questões" passa para a leitura dos fundamentos, ■ encerrar mostra o resumo para mandar à skill
+var QX=(function(){try{return JSON.parse(localStorage.getItem('ce.qx')||'null')}catch(x){return null}})();
+function qxSv(){try{localStorage.setItem('ce.qx',JSON.stringify(QX))}catch(x){}}
+function qxNow(){return Date.now()}
+function qxFmt(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')}
+function qxStart(){QX={st:qxNow(),laps:[],fs:0,end:0};qxSv();R()}
+function qxTick(){if(!QX||QX.fs||QX.end)return;QX.laps.push(qxNow());qxSv();R()}
+function qxUndo(){if(!QX||QX.fs||QX.end||!QX.laps.length)return;QX.laps.pop();qxSv();R()}
+function qxFund(){if(!QX||QX.end||QX.fs)return;var t=qxNow();QX.laps.push(t);QX.fs=t;qxSv();R()}
+function qxEnd(){if(!QX)return;if(!QX.fs&&QX.laps.length)QX.fs=QX.laps[QX.laps.length-1];QX.end=qxNow();qxSv();R()}
+function qxReset(){QX=null;qxSv();R()}
+function qxSum(){if(!QX)return null;var L=QX.laps,n=L.length,q=n?L[n-1]-QX.st:0,f=QX.fs?((QX.end||qxNow())-QX.fs):0;return {n:n,qm:Math.round(q/60000),fm:Math.round(f/60000),pq:n?q/n:0}}
+function qxTxt(){var s=qxSum();if(!s)return '';return 'Questões: '+s.n+' em '+s.qm+' min ('+qxFmt(s.pq)+' por questão). Fundamentos (leitura teórica): '+s.fm+' min.'}
+function qxCopy(){var t=qxTxt();try{navigator.clipboard.writeText(t).then(function(){toast('Resumo copiado. Cole na conversa da skill.')},function(){toast(t)})}catch(x){toast(t)}}
+function qxCard(){var h='<div class="card" id="qxc"><h2>Cronômetro de questões</h2><p class="mu">Só mede o tempo: não lança nada no app (quem lança é a skill). Toque em ✓ ao terminar cada questão. Na última, toque em “foi a última → fundamentos”: o relógio segue contando a leitura dos fundamentos até você encerrar.</p>';
+ if(!QX)return h+'<button class="btn" onclick="qxStart()">▶ Iniciar questões</button></div>';
+ var now=qxNow(),L=QX.laps,n=L.length,ph=QX.end?'fim':QX.fs?'fund':'q',prev=n?L[n-1]:QX.st;
+ var laps=L.map(function(t,i){var d=t-(i?L[i-1]:QX.st);return '<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 8px;border-radius:8px;border:1px solid var(--bd);'+(d>180000?'color:#c2410c;border-color:#f08c00':'')+'">Q'+(i+1)+' '+qxFmt(d)+'</span>'}).join('');
+ h+='<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin:6px 0">';
+ if(ph=='q')h+='<div><div class="mu">Questão '+(n+1)+'</div><b id="qxq" style="font-size:30px;font-variant-numeric:tabular-nums;'+(now-prev>180000?'color:#c2410c':'')+'">'+qxFmt(now-prev)+'</b></div>';
+ var s=qxSum();h+='<div><div class="mu">Questões</div><b style="font-size:20px">'+n+' · '+qxFmt(n?L[n-1]-QX.st:0)+'</b>'+(n?'<div class="mu">'+qxFmt(s.pq)+' por questão</div>':'')+'</div>';
+ if(ph!='q')h+='<div><div class="mu">Fundamentos</div><b id="qxf" style="font-size:'+(ph=='fund'?'30':'20')+'px;font-variant-numeric:tabular-nums">'+qxFmt((QX.end||now)-QX.fs)+'</b></div>';
+ h+='</div>'+(laps?'<div style="margin:4px 0 10px">'+laps+'</div>':'');
+ if(ph=='q')h+='<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="min-width:150px;font-size:16px" onclick="qxTick()">✓ Questão '+(n+1)+' feita</button>'+(n?'<button class="btn g" onclick="qxUndo()">Desfazer última</button>':'')+'<button class="btn g" onclick="qxFund()">✓ Questão '+(n+1)+' foi a última → fundamentos</button>'+'<button class="btn g" onclick="qxReset()">Cancelar</button></p>';
+ else if(ph=='fund')h+='<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="qxEnd()">■ Encerrar</button><button class="btn g" onclick="qxReset()">Cancelar</button></p>';
+ else h+='<div style="padding:10px 12px;border-radius:10px;background:var(--ac2);margin:6px 0"><b>'+e(qxTxt())+'</b></div><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="qxCopy()">Copiar resumo para a skill</button><button class="btn g" onclick="qxReset()">Novo lote</button></p>';
+ return h+'</div>'}
+V.cron=(function(b){return function(){var h=b();try{return qxCard()+h}catch(x){return h}}})(V.cron);
+setInterval(function(){try{if(!QX||QX.end)return;var a=document.getElementById('qxq'),f=document.getElementById('qxf'),now=qxNow(),L=QX.laps,prev=L.length?L[L.length-1]:QX.st;if(a){a.textContent=qxFmt(now-prev);a.style.color=now-prev>180000?'#c2410c':''}if(f&&QX.fs)f.textContent=qxFmt(now-QX.fs)}catch(x){}},1000);
 
 mig4();R();tmInit();cloud();
 </script>
