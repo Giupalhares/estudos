@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='01/01 15:15';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='01/01 15:20';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -5002,6 +5002,12 @@ puAdd=(function(b){return function(){var t=document.getElementById('puT');if(!t|
  var id=uid(),x={id:id,n:num+nm,lv:lv,inc:inc,d:false,cr:Date.now(),mine:1};if(pt)x.pa=pt.id;
  if(pt){var j=pi+1;while(j<s.tp.length&&(s.tp[j].lv||1)>(pt.lv||1))j++;s.tp.splice(j,0,x)}else s.tp.push(x);heads(s);S.u=S.u||{};S.u[id]=Date.now();
  S.pu=S.pu||[];S.pu.push({id:'pu'+Date.now().toString(36),d:today(),sid:s.id,tid:id,wd:0,u:Date.now()});puKeep();PUF.t='';PUF.q='';PUF.open=false;save();R();toast('Criado em '+SN(s)+' e adicionado ao plano de hoje: '+x.n)}})(puAdd);
+
+// 01/01/2027: volta ao Plano de hoje a lei seca CP arts. 155 a 183 (fixada só hoje)
+var LSPK=K+'.lsp';function lspGet(){try{var o=JSON.parse(localStorage.getItem(LSPK)||'null');return o&&o.d==today()?o:{d:today(),ids:[]}}catch(x){return {d:today(),ids:[]}}}
+function lspPut(o){try{localStorage.setItem(LSPK,JSON.stringify(o))}catch(x){}}
+(function(){try{if(today()=='2027-01-01'){var o=lspGet();if(o.ids.indexOf(50)<0&&LS[50]&&/155 a 183/.test(LS[50][2])){o.ids.unshift(50);lspPut(o)}}}catch(x){}})();
+plLs=(function(b){return function(P,d){var r=b(P,d)||[];try{if(d!=today())return r;var o=lspGet(),a=o.ids.filter(function(i){return LS[i]&&r.indexOf(i)<0});return a.concat(r)}catch(x){return r}}})(plLs);
 
 mig4();R();tmInit();cloud();
 </script>
