@@ -2595,7 +2595,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='01/01 14:58';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='01/01 15:06';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4974,6 +4974,12 @@ function puBox(){var A=puToday(),h='<div class="pubx" style="margin-top:12px;bor
   '<div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="puAdd()">Adicionar</button><button class="btn g" onclick="puToggle()">Cancelar</button></div><div style="font-size:12px;color:var(--mu,#6b7280);margin-top:6px">Entra no plano de hoje junto dos itens da mesma matéria. ✓ = já concluído.</div></div>';return h}
 V.painel=(function(b){return function(){var h=b();try{var t=document.createElement('div');t.innerHTML=h;var x=[].slice.call(t.querySelectorAll('h3')).filter(function(q){return /^(Plano de hoje|Seu plano começa)/.test(q.textContent)})[0];var sc=x&&x.closest('section');if(!sc)return h;var w=document.createElement('div');w.innerHTML=puBox();var dn=sc.querySelector('.dnote');sc.insertBefore(w.firstChild,dn||null);return t.innerHTML}catch(x){return h}}})(V.painel);
 sesDone=(function(b){return function(x){try{if(x&&x.k=='usr'&&x.wd)return S.logs.some(function(l){return l.tid==x.tid&&l.date>=x.d&&!l.fdm})}catch(e){}return b(x)}})(sesDone);
+
+// 01/01/2027: "Adicionar assunto ao plano de hoje" também na aba Plano (no topo)
+V.plano=(function(b){return function(){var h=b();try{return '<div class="card" id="pucard"><h2>Plano de hoje · adicionar assunto</h2><p class="mu" style="margin:0">Escolha a matéria e o assunto: entra no plano de hoje (Painel) junto dos itens da mesma matéria.</p>'+puBox()+'</div>'+h}catch(x){return h}}})(V.plano);
+// Painel: põe o "Adicionar assunto" logo abaixo do "Puxar o próximo tema" (mesmo ponto que já aparece em todo aparelho)
+V.painel=(function(b){return function(){var h=b();if(h.indexOf('class="pubx"')>=0)return h;var bx='';try{bx=puBox()}catch(x){try{console.log('puBox',x)}catch(y){}bx='<div class="pubx" style="margin-top:12px"><button class="btn g" style="width:100%" onclick="puToggle()">＋ Adicionar assunto ao plano de hoje</button></div>'}
+ var k='onclick="pullNext()">＋ Puxar o próximo tema</button></p>',i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+bx+h.slice(i+k.length):h}})(V.painel);
 
 mig4();R();tmInit();cloud();
 </script>
