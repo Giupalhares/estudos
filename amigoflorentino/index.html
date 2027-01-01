@@ -2596,7 +2596,7 @@ Vqst=(function(b){return function(){var c;try{c=qmCard()}catch(x){c='<div class=
 merge=(function(b){return function(a,c){var r=b(a,c),M={};(a.qb||[]).concat(c.qb||[]).forEach(function(x){if(!x)return;var y=M[x.id];if(!y||(x.u||0)>(y.u||0))M[x.id]=x});r.qb=(r.qb||[]).map(function(x){return M[x.id]&&(M[x.id].u||0)>(x.u||0)?M[x.id]:x});return r}})(merge);
 (function(){try{var c=document.createElement('style');c.textContent='.qmr{align-items:flex-start}.qmb{display:flex;gap:6px;align-items:center;flex-shrink:0}.qme{border:1px dashed var(--bd);border-radius:8px;padding:10px;margin:4px 0 10px}.qme textarea{width:100%}.qme textarea.qal{min-height:42px;height:42px}';document.head.appendChild(c)}catch(x){}})();
 
-var APPV='01/01 15:06';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
+var APPV='01/01 15:15';(function(){try{var c=document.createElement('style');c.textContent='#appv{font-size:11px;color:var(--mu);text-align:center;margin:14px 0 4px}';document.head.appendChild(c)}catch(x){}})();
 R=(function(b){return function(){b.apply(this,arguments);try{var m=document.getElementById('app')||document.body,v=document.getElementById('appv');if(!v){v=document.createElement('div');v.id='appv';document.body.appendChild(v)}v.textContent='versão '+APPV}catch(x){}}})(R);
 // banco por assunto: só questões do próprio assunto (sem completar com outros temas)
 qbTopic=function(tid){qbLoad().then(function(){var r=findT(tid),A=qbAll(),own=qShuf(A.filter(function(q){return (q.t||[]).indexOf(tid)>=0})).sort(function(a,b){return qRank(a)-qRank(b)}),ids=own.slice(0,10).map(function(q){return q.id});
@@ -4998,6 +4998,28 @@ V.plano=(function(b){return function(){var h=b();try{return '<div class="card" i
 // Painel: põe o "Adicionar assunto" logo abaixo do "Puxar o próximo tema" (mesmo ponto que já aparece em todo aparelho)
 V.painel=(function(b){return function(){var h=b();if(h.indexOf('class="pubx"')>=0)return h;var bx='';try{bx=puBox()}catch(x){try{console.log('puBox',x)}catch(y){}bx='<div class="pubx" style="margin-top:12px"><button class="btn g" style="width:100%" onclick="puToggle()">＋ Adicionar assunto ao plano de hoje</button></div>'}
  var k='onclick="pullNext()">＋ Puxar o próximo tema</button></p>',i=h.indexOf(k);return i>=0?h.slice(0,i+k.length)+bx+h.slice(i+k.length):h}})(V.painel);
+
+// 01/01/2027: "Outro assunto (escrever)": cria um assunto que não está no app, dentro do tópico escolhido da matéria, e já põe no plano de hoje
+function puPos(st){try{(st||S).subs.forEach(function(s){var C=s.tp.filter(function(t){return t.pa});if(!C.length)return;s.tp=s.tp.filter(function(t){return !t.pa});C.sort(function(a,b){return (a.cr||0)-(b.cr||0)});
+ C.forEach(function(t){var p=-1;for(var i=0;i<s.tp.length;i++)if(s.tp[i].id==t.pa){p=i;break}if(p<0){s.tp.push(t);return}var lv=s.tp[p].lv||1,j=p+1;while(j<s.tp.length&&(s.tp[j].lv||1)>lv)j++;t.lv=lv+1;s.tp.splice(j,0,t)});heads(s)})}catch(x){}}
+puPos();
+inflate=(function(b){return function(o){var n=b(o);try{puPos(n)}catch(x){}return n}})(inflate);
+function puHeads(s){var o=[];s.tp.forEach(function(t,i){if(!leaf(s,i))o.push(t)});return o}
+function puNewBox(){var s=sub(PUF.s),st='width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;margin-bottom:8px';if(!s)return '';
+ return '<div style="font-size:12.5px;color:var(--mu,#6b7280);margin:0 0 4px">Nome do assunto</div><input id="puNm" style="'+st+'" placeholder="Ex.: Lei 14.994/2024 (pacote antifeminicídio)">'+
+ '<div style="font-size:12.5px;color:var(--mu,#6b7280);margin:0 0 4px">Fica dentro de</div><select id="puPa" style="'+st+'">'+puHeads(s).map(function(t){return '<option value="'+t.id+'">'+'\u2003'.repeat(Math.max(0,(t.lv||1)-1))+e(String(t.n).slice(0,80))+'</option>'}).join('')+'<option value="">No fim da matéria</option></select>'+
+ '<div style="font-size:12.5px;color:var(--mu,#6b7280);margin:0 0 4px">Incidência</div><select id="puIn" style="'+st+'">'+[4,3,2,1,0].map(function(v){return '<option value="'+v+'"'+(v==2?' selected':'')+'>'+INC[v]+'</option>'}).join('')+'</select>'}
+puOpts=(function(b){return function(){var h=b();return sub(PUF.s)?h+'<option value="__new"'+(PUF.t=='__new'?' selected':'')+'>✎ Outro assunto (escrever)…</option>':h}})(puOpts);
+puSet=(function(b){return function(k,v){b(k,v);var n=document.getElementById('puN');if(n){if(PUF.t=='__new'){n.innerHTML=puNewBox();n.style.display=''}else{n.innerHTML='';n.style.display='none'}}}})(puSet);
+puBox=(function(b){return function(){var h=b();var k='<div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="puAdd()">Adicionar</button>';return h.replace(k,'<div id="puN"'+(PUF.t=='__new'?'':' style="display:none"')+'>'+(PUF.t=='__new'?puNewBox():'')+'</div>'+k)}})(puBox);
+puAdd=(function(b){return function(){var t=document.getElementById('puT');if(!t||t.value!='__new')return b();var s=sub(PUF.s),nm=(document.getElementById('puNm').value||'').trim(),pa=document.getElementById('puPa').value,inc=+document.getElementById('puIn').value;
+ if(!s){toast('Escolha a matéria.');return}if(!nm){toast('Escreva o nome do assunto.');return}
+ var lv=1,num='',pt=null,pi=-1;if(pa){for(var i=0;i<s.tp.length;i++)if(s.tp[i].id==pa){pi=i;pt=s.tp[i];break}}
+ if(pt){lv=(pt.lv||1)+1;var pn=tNum(pt);if(pn){var c=descIdx(s,pi).filter(function(j){return (s.tp[j].lv||1)==lv}).length;num=pn.replace(/\.$/,'')+'.'+(c+1)+' '}}
+ if(/^\d+(\.\d+)*\s/.test(nm))num='';
+ var id=uid(),x={id:id,n:num+nm,lv:lv,inc:inc,d:false,cr:Date.now(),mine:1};if(pt)x.pa=pt.id;
+ if(pt){var j=pi+1;while(j<s.tp.length&&(s.tp[j].lv||1)>(pt.lv||1))j++;s.tp.splice(j,0,x)}else s.tp.push(x);heads(s);S.u=S.u||{};S.u[id]=Date.now();
+ S.pu=S.pu||[];S.pu.push({id:'pu'+Date.now().toString(36),d:today(),sid:s.id,tid:id,wd:0,u:Date.now()});puKeep();PUF.t='';PUF.q='';PUF.open=false;save();R();toast('Criado em '+SN(s)+' e adicionado ao plano de hoje: '+x.n)}})(puAdd);
 
 mig4();R();tmInit();cloud();
 </script>
